@@ -1487,7 +1487,12 @@ function enterApp(){
   setTab('dashboard');
 }
 
-if(sessionUser())enterApp();else showAuth();
+/* جاية من الموقع: nezamy.html#signup أو #login — لو داخلة أصلاً تروح للوحة على طول */
+(function boot(){
+  const want=({'#signup':'signup','#login':'login'})[location.hash];
+  if(want)try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  if(sessionUser())enterApp();else showAuth(want);
+})();
 </script>
 </body>
 </html>
