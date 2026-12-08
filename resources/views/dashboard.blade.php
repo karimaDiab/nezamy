@@ -1,105 +1,40 @@
-<x-app-layout :title="__('app.nav_dashboard')">
-    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        <div class="group relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-6 shadow-sm ring-1 ring-gray-900/5 transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-indigo-100">
-            <div class="absolute -top-6 -end-6 h-28 w-28 rounded-full bg-indigo-50 transition-transform duration-300 group-hover:scale-110"></div>
-            <div class="relative">
-                <div class="flex items-start justify-between">
-                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-lg shadow-indigo-200">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"></path><path d="M3 8v8l9 5 9-5V8"></path><path d="M12 13v8"></path></svg>
-                    </div>
-                    <a href="{{ route('products.index') }}" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 transition hover:text-indigo-800">
-                        {{ __('app.view_all') }}
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg>
-                    </a>
-                </div>
-                <div class="mt-6 text-3xl font-bold tracking-tight text-gray-900">{{ \App\Models\Product::count() }}</div>
-                <div class="mt-1 text-sm font-medium text-gray-500">{{ __('app.nav_products') }}</div>
-            </div>
-        </div>
-
-        <div class="group relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-6 shadow-sm ring-1 ring-gray-900/5 transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-blue-100">
-            <div class="absolute -top-6 -end-6 h-28 w-28 rounded-full bg-blue-50 transition-transform duration-300 group-hover:scale-110"></div>
-            <div class="relative">
-                <div class="flex items-start justify-between">
-                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600 text-white shadow-lg shadow-blue-200">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.5 3h2l2.7 12.4a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21.5 7H6"></path></svg>
-                    </div>
-                    <a href="{{ route('sales-orders.index') }}" class="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 transition hover:text-blue-800">
-                        {{ __('app.view_all') }}
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg>
-                    </a>
-                </div>
-                <div class="mt-6 text-3xl font-bold tracking-tight text-gray-900">{{ \App\Models\SalesOrder::count() }}</div>
-                <div class="mt-1 text-sm font-medium text-gray-500">{{ __('app.nav_sales_orders') }}</div>
-            </div>
-        </div>
-
-        <div class="group relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-6 shadow-sm ring-1 ring-gray-900/5 transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-amber-100">
-            <div class="absolute -top-6 -end-6 h-28 w-28 rounded-full bg-amber-50 transition-transform duration-300 group-hover:scale-110"></div>
-            <div class="relative">
-                <div class="flex items-start justify-between">
-                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500 text-white shadow-lg shadow-amber-200">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2l1.5 4h9L18 2"></path><path d="M3.5 6h17l-1.4 13a2 2 0 0 1-2 1.8H6.9a2 2 0 0 1-2-1.8L3.5 6z"></path><path d="M9 10v3"></path><path d="M15 10v3"></path></svg>
-                    </div>
-                    <a href="{{ route('purchase-orders.index') }}" class="inline-flex items-center gap-1 text-xs font-semibold text-amber-600 transition hover:text-amber-800">
-                        {{ __('app.view_all') }}
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg>
-                    </a>
-                </div>
-                <div class="mt-6 text-3xl font-bold tracking-tight text-gray-900">{{ \App\Models\PurchaseOrder::count() }}</div>
-                <div class="mt-1 text-sm font-medium text-gray-500">{{ __('app.nav_purchase_orders') }}</div>
-            </div>
-        </div>
-
-        <div class="group relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-6 shadow-sm ring-1 ring-gray-900/5 transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-violet-100">
-            <div class="absolute -top-6 -end-6 h-28 w-28 rounded-full bg-violet-50 transition-transform duration-300 group-hover:scale-110"></div>
-            <div class="relative">
-                <div class="flex items-start justify-between">
-                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-violet-600 text-white shadow-lg shadow-violet-200">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-                    </div>
-                    <a href="{{ route('production-orders.index') }}" class="inline-flex items-center gap-1 text-xs font-semibold text-violet-600 transition hover:text-violet-800">
-                        {{ __('app.view_all') }}
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg>
-                    </a>
-                </div>
-                <div class="mt-6 text-3xl font-bold tracking-tight text-gray-900">{{ \App\Models\ProductionOrder::count() }}</div>
-                <div class="mt-1 text-sm font-medium text-gray-500">{{ __('app.nav_production_orders') }}</div>
-            </div>
-        </div>
-
-        <div class="group relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-6 shadow-sm ring-1 ring-gray-900/5 transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-emerald-100">
-            <div class="absolute -top-6 -end-6 h-28 w-28 rounded-full bg-emerald-50 transition-transform duration-300 group-hover:scale-110"></div>
-            <div class="relative">
-                <div class="flex items-start justify-between">
-                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-lg shadow-emerald-200">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-                    </div>
-                    <a href="{{ route('customers.index') }}" class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 transition hover:text-emerald-800">
-                        {{ __('app.view_all') }}
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg>
-                    </a>
-                </div>
-                <div class="mt-6 text-3xl font-bold tracking-tight text-gray-900">{{ \App\Models\Customer::count() }}</div>
-                <div class="mt-1 text-sm font-medium text-gray-500">{{ __('app.nav_customers') }}</div>
-            </div>
-        </div>
-
-        <div class="group relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-6 shadow-sm ring-1 ring-gray-900/5 transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-rose-100">
-            <div class="absolute -top-6 -end-6 h-28 w-28 rounded-full bg-rose-50 transition-transform duration-300 group-hover:scale-110"></div>
-            <div class="relative">
-                <div class="flex items-start justify-between">
-                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-rose-600 text-white shadow-lg shadow-rose-200">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="7" width="15" height="12" rx="1"></rect><path d="M16 11h3.5l3.5 4v4h-7v-8z"></path><circle cx="6.5" cy="21" r="1.75"></circle><circle cx="18" cy="21" r="1.75"></circle></svg>
-                    </div>
-                    <a href="{{ route('suppliers.index') }}" class="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 transition hover:text-rose-800">
-                        {{ __('app.view_all') }}
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg>
-                    </a>
-                </div>
-                <div class="mt-6 text-3xl font-bold tracking-tight text-gray-900">{{ \App\Models\Supplier::count() }}</div>
-                <div class="mt-1 text-sm font-medium text-gray-500">{{ __('app.nav_suppliers') }}</div>
-            </div>
-        </div>
-    </div>
-</x-app-layout>
+@php use App\Support\Nezamy; @endphp
+<x-layouts.app title="الرئيسية" tab="dashboard">
+@if ($welcome)
+  <div class="welcome"><div class="big-e">🌸</div><h2>أهلاً بيكي في نظامك</h2>
+    <p>ابدئي بإضافة منتجاتك، وبعدين سجّلي أول طلب.<br>أو حمّلي بيانات تجريبية علشان تشوفي النظام شغال إزاي.</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px">
+      <a class="btn coral" href="{{ route('products.create') }}">+ أول منتج</a>
+      @if (auth()->user()->isOwner())
+        <form method="POST" action="{{ route('settings.demo') }}" class="inline">@csrf<button class="btn ghost">✨ بيانات تجريبية</button></form>
+      @endif
+    </div></div>
+@else
+  @php
+    $h = now()->hour;
+    $step = fn ($s, $cls = '') => '<a class="step '.$cls.'" style="--c:'.Nezamy::STATUSES[$s]['c'].';text-decoration:none" href="'.route('orders.index', ['status' => $s]).'"><div class="n">'.($counts[$s] ?? 0).'</div><div class="l">'.Nezamy::STATUSES[$s]['label'].'</div></a>';
+    $ring = $retRate > 20 ? 'var(--red)' : ($retRate > 10 ? 'var(--sun)' : 'var(--mint)');
+  @endphp
+  <div class="hero"><div class="hero-top"><div><h2>{{ $h < 12 ? 'صباح الخير' : 'مساء الخير' }}، {{ explode(' ', auth()->user()->name)[0] }}</h2><div class="date">{{ now()->translatedFormat('l j F') }}</div></div>
+    <div class="grow"></div><a class="btn white" href="{{ route('orders.create') }}">+ طلب جديد</a></div></div>
+  <x-kpis :stats="[['label' => 'طلبات النهارده', 'value' => $today, 'icon' => 'cal'], ['label' => 'مبيعات اتسلّمت', 'value' => Nezamy::money($sales), 'icon' => 'wallet'], ['label' => 'ربح تقريبي', 'value' => Nezamy::money($profit), 'icon' => 'trend']]" />
+  <div class="section-title">رحلة الطلبات (دوسي على أي مرحلة)</div>
+  <div class="pipeline">
+    @foreach (Nezamy::FLOW as $i => $s){!! ($i ? '<div class="arrow">←</div>' : '').$step($s) !!}@endforeach
+    <div class="sep"></div>{!! $step('returned', 'mini') !!}<div class="arrow"></div>{!! $step('cancelled', 'mini') !!}
+  </div>
+  @if ($need->isNotEmpty())
+    <div class="alert-bar"><div class="bubble">🔔</div><div class="grow"><b>مقاسات محتاجة تتطلب ({{ $need->count() }})</b><br>{{ $need->take(3)->map(fn ($x) => $x['p']->name.' ('.$x['v']->label().': '.($x['v']->stock <= 0 ? 'خلص' : 'فاضل '.$x['v']->stock).')')->implode('، ') }}{{ $need->count() > 3 ? ' وغيرهم' : '' }}</div><a class="btn sm" href="{{ route('stock.index') }}">افتحي المخزن ←</a></div>
+  @endif
+  <div class="grid3">
+    <div class="card mini-card"><div class="bubble" style="background:#FFE7E0">🚚</div><div><div class="l">فلوس لسه مع شركات الشحن</div><div class="v">{{ Nezamy::money($withCourier) }}</div><div class="muted small">{{ Nezamy::count($shippingCount, 'طلب', 'طلبات') }} في الطريق</div></div></div>
+    <div class="card mini-card"><div class="ring" style="background:conic-gradient({{ $ring }} {{ $retRate * 3.6 }}deg,var(--soft) 0)"><span>{{ $retRate }}%</span></div><div><div class="l">نسبة المرتجعات</div><div class="v" style="font-size:18px">{{ $returnedCount }} من {{ $closed }}</div><div class="muted small">طلب اتقفل</div></div></div>
+    <div class="card mini-card"><div class="bubble" style="background:#F0EAFF">💜</div><div><div class="l">العملاء</div><div class="v">{{ $customers }}</div><div class="muted small">{{ $repeat }} رجعوا اشتروا تاني</div></div></div>
+  </div>
+  <div class="grid3">
+    <div class="card"><h3>🔥 الأكتر مبيعاً</h3>@include('partials.bars', ['rows' => $topProducts, 'color' => 'linear-gradient(270deg,#FF6B4A,#FFB36B)'])</div>
+    <div class="card"><h3>📣 الطلبات جاية منين</h3>@include('partials.bars', ['rows' => $bySource, 'color' => 'linear-gradient(270deg,#8B5CF6,#C4A8FF)'])</div>
+    <div class="card"><h3>📍 أكتر المحافظات</h3>@include('partials.bars', ['rows' => $byGov, 'color' => 'linear-gradient(270deg,#1FAA7C,#7BDDB8)'])</div>
+  </div>
+@endif
+</x-layouts.app>

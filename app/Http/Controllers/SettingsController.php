@@ -1,0 +1,112 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Customer;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\User;
+use App\Services\DemoSeeder;
+use App\Support\Nezamy;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\View\View;
+
+class SettingsController extends Controller
+{
+    public const COLORS = ['#FF6B4A', '#8B5CF6', '#1FAA7C', '#3D7BF5', '#E0900C', '#D6457A', '#0EA5A4', '#21182E'];
+
+    public function index(Request $request): View
+    {
+        $user = $request->user();
+
+        return view('settings.index', [
+            'user' => $user,
+            'brand' => $user->brand,
+            'team' => $user->brand->users()->orderByRaw("role = 'owner' desc")->orderBy('name')->get(),
+            'stats' => ['products' => Product::count(), 'customers' => Customer::count(), 'orders' => Order::count()],
+            'colors' => self::COLORS,
+        ]);
+    }
+
+    public function brand(Request $request): RedirectResponse
+    {
+        $this->ownerOnly($request);
+        $v = $request->validate([
+            'name' => ['required', 'string', 'max:80'],
+            'phone' => ['nullable', 'regex:/^01\d{9}$/'],
+            'gov' => ['nullable', Rule::in(Nezamy::GOVS)],
+            'bio' => ['nullable', 'string', 'max:300'],
+            'facebook' => ['nullable', 'string', 'max:190'],
+            'instagram' => ['nullable', 'string', 'max:190'],
+            'color' => ['required', Rule::in(self::COLORS)],
+        ]);
+        $request->user()->brand->update($v);
+
+        return back()->with('ok', 'بيانات البراند اتحفظت ✓');
+    }
+
+    public function me(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        $v = $request->validate([
+            'name' => ['required', 'string', 'max:80'],
+            'email' => ['required', 'email', 'max:190', Rule::unique('users')->ignore($user->id)],
+            'phone' => ['nullable', 'regex:/^01\d{9}$/', Rule::unique('users')->ignore($user->id)],
+        ]);
+        $user->update($v);
+
+        return redirect(route('settings.index').'#me')->with('ok', 'بياناتك اتحفظت ✓');
+    }
+
+    public function password(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'confirmed', Password::min(8)],
+        ]);
+        $request->user()->update(['password' => $request->password]);
+
+        return redirect(route('settings.index').'#me')->with('ok', 'الباسورد اتغيّر ✓');
+    }
+
+    public function teamStore(Request $request): RedirectResponse
+    {
+        $this->ownerOnly($request);
+        $v = $request->validate([
+            'name' => ['required', 'string', 'max:80'],
+            'email' => ['required', 'email', 'max:190', 'unique:users'],
+            'phone' => ['nullable', 'regex:/^01\d{9}$/', 'unique:users'],
+            'password' => ['required', Password::min(8)],
+        ]);
+        User::create([...$v, 'brand_id' => $request->user()->brand_id, 'role' => 'staff']);
+
+        return redirect(route('settings.index').'#team')->with('ok', $v['name'].' اتضافت لفريقك ✓ ابعتيلها الإيميل والباسورد');
+    }
+
+    public function teamDestroy(Request $request, User $user): RedirectResponse
+    {
+        $this->ownerOnly($request);
+        abort_unless($user->brand_id === $request->user()->brand_id, 404);
+        abort_if($user->isOwner(), 403);
+        $user->delete();
+
+        return redirect(route('settings.index').'#team')->with('ok', 'اتشالت من الفريق');
+    }
+
+    public function demo(Request $request, DemoSeeder $seeder): RedirectResponse
+    {
+        $this->ownerOnly($request);
+        $seeder->run();
+
+        return redirect()->route('dashboard')->with('ok', 'البيانات التجريبية اتضافت ✨');
+    }
+
+    private function ownerOnly(Request $request): void
+    {
+        abort_unless($request->user()->isOwner(), 403, 'الصلاحية دي لصاحبة البراند بس');
+    }
+}

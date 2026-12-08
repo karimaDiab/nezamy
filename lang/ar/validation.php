@@ -1,0 +1,36 @@
+<?php
+
+return [
+    'required' => 'اكتبي :attribute.',
+    'required_if' => 'اكتبي :attribute.',
+    'string' => ':attribute لازم يكون كلام.',
+    'email' => ':attribute مش مكتوب صح.',
+    'unique' => ':attribute ده مستخدم قبل كده.',
+    'confirmed' => 'تأكيد :attribute مش زيه.',
+    'min' => ['string' => ':attribute لازم يكون :min حروف على الأقل.', 'numeric' => ':attribute لازم يكون :min على الأقل.', 'array' => 'لازم يبقى فيه :min على الأقل في :attribute.'],
+    'max' => ['string' => ':attribute طويل أوي (أقصى حاجة :max حرف).', 'numeric' => ':attribute لازم ميعديش :max.', 'array' => ':attribute فيه حاجات كتير.'],
+    'numeric' => ':attribute لازم يكون رقم.',
+    'integer' => ':attribute لازم يكون رقم صحيح.',
+    'array' => ':attribute مش مظبوط.',
+    'in' => ':attribute مش من الاختيارات.',
+    'exists' => ':attribute مش موجود.',
+    'regex' => ':attribute مش مكتوب صح.',
+    'boolean' => ':attribute مش مظبوط.',
+    'current_password' => 'كلمة السر الحالية مش صح.',
+    'password' => [
+        'letters' => ':attribute لازم يكون فيها حرف واحد على الأقل.',
+        'mixed' => ':attribute لازم يكون فيها حروف كابيتال وسمول.',
+        'numbers' => ':attribute لازم يكون فيها رقم واحد على الأقل.',
+        'symbols' => ':attribute لازم يكون فيها رمز واحد على الأقل.',
+        'uncompromised' => ':attribute دي ظهرت في تسريبات قبل كده، اختاري غيرها.',
+    ],
+    'attributes' => [
+        'name' => 'الاسم', 'brand' => 'اسم البراند', 'email' => 'الإيميل', 'phone' => 'الموبايل', 'login' => 'الموبايل أو الإيميل',
+        'password' => 'كلمة السر', 'current_password' => 'كلمة السر الحالية', 'gov' => 'المحافظة', 'address' => 'العنوان', 'source' => 'المصدر',
+        'price' => 'سعر البيع', 'cost' => 'التكلفة', 'code' => 'الكود', 'low_at' => 'رقم التنبيه', 'sizes' => 'المقاسات', 'colors' => 'الألوان',
+        'items' => 'المنتجات', 'items.*.variant_id' => 'المقاس', 'items.*.qty' => 'الكمية', 'items.*.price' => 'السعر', 'shipping' => 'مصاريف الشحن',
+        'discount' => 'الخصم', 'payment' => 'طريقة الدفع', 'courier' => 'شركة الشحن', 'tracking' => 'رقم البوليصة', 'status' => 'الحالة', 'notes' => 'الملاحظات',
+        'customer_id' => 'العميل', 'new_name' => 'اسم العميل', 'new_phone' => 'موبايل العميل', 'product_id' => 'المنتج', 'measures' => 'القياسات',
+        'bio' => 'النبذة', 'color' => 'اللون', 'note' => 'الملاحظة',
+    ],
+];

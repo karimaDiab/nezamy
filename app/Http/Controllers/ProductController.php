@@ -2,68 +2,111 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\SizeSet;
+use App\Services\ProductService;
+use App\Support\Nezamy;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ProductController extends Controller
 {
+    public function __construct(private ProductService $products) {}
+
     public function index(): View
     {
+        $products = Product::with('variants')->latest()->get();
+        $sold = OrderItem::query()
+            ->whereHas('order', fn ($o) => $o->whereNotIn('status', ['cancelled', 'returned']))
+            ->selectRaw('product_id, SUM(qty) q')->groupBy('product_id')->pluck('q', 'product_id');
+        $priced = $products->where('price', '>', 0);
+        $avgMargin = $priced->count() ? (int) round($priced->avg(fn ($p) => ($p->price - $p->cost) / $p->price * 100)) : 0;
+        $best = $sold->sortDesc()->keys()->first();
+
         return view('products.index', [
-            'products' => Product::orderBy('name')->paginate(15),
+            'products' => $products, 'sold' => $sold, 'avgMargin' => $avgMargin,
+            'best' => $best ? $products->firstWhere('id', $best)?->name : null,
+            'soldTotal' => (int) $sold->sum(),
         ]);
     }
 
     public function create(): View
     {
-        return view('products.create');
-    }
-
-    public function store(Request $request): RedirectResponse
-    {
-        $validated = $this->validated($request);
-
-        Product::create($validated);
-
-        return redirect()->route('products.index')->with('status', __('app.saved'));
+        return $this->form(new Product(['sizes' => [], 'colors' => [], 'low_at' => 3]));
     }
 
     public function edit(Product $product): View
     {
-        return view('products.edit', ['product' => $product]);
+        return $this->form($product->load('variants'));
+    }
+
+    private function form(Product $product): View
+    {
+        $sets = SizeSet::orderBy('name')->get(['id', 'name', 'sizes']);
+        $stock = $product->exists
+            ? $product->activeVariants()->mapWithKeys(fn ($v) => [$v->size.'|'.$v->color => $v->stock])->all()
+            : [];
+
+        return view('products.form', compact('product', 'sets', 'stock'));
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        [$data, $stock] = $this->validated($request);
+        $this->products->save(null, $data, $stock);
+
+        return redirect()->route('products.index')->with('ok', 'اتحفظ ✓');
     }
 
     public function update(Request $request, Product $product): RedirectResponse
     {
-        $validated = $this->validated($request, $product);
+        [$data, $stock] = $this->validated($request);
+        $this->products->save($product, $data, $stock);
 
-        $product->update($validated);
-
-        return redirect()->route('products.index')->with('status', __('app.saved'));
+        return redirect()->route('products.index')->with('ok', 'اتحفظ ✓');
     }
 
     public function destroy(Product $product): RedirectResponse
     {
+        if (OrderItem::where('product_id', $product->id)->exists()) {
+            return back()->with('ok', 'المنتج ده موجود في طلبات — مينفعش يتحذف');
+        }
         $product->delete();
 
-        return redirect()->route('products.index')->with('status', __('app.deleted'));
+        return redirect()->route('products.index')->with('ok', 'المنتج اتحذف');
     }
 
-    private function validated(Request $request, ?Product $product = null): array
+    private function validated(Request $request): array
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'sku' => ['required', 'string', 'max:100', 'unique:products,sku,'.($product?->id)],
-            'description' => ['nullable', 'string'],
-            'unit' => ['required', 'string', 'max:50'],
-            'unit_price' => ['required', 'numeric', 'min:0'],
-            'quantity_on_hand' => ['required', 'integer', 'min:0'],
-        ]);
+        $v = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'code' => ['nullable', 'string', 'max:60'],
+            'price' => ['nullable', 'numeric', 'min:0'],
+            'cost' => ['nullable', 'numeric', 'min:0'],
+            'size_set_id' => ['nullable', Rule::exists('size_sets', 'id')->where('brand_id', $request->user()->brand_id)],
+            'sizes' => ['nullable', 'array', 'max:30'],
+            'sizes.*' => ['string', 'max:30'],
+            'colors' => ['nullable', 'string', 'max:500'],
+            'low_at' => ['nullable', 'integer', 'min:0', 'max:9999'],
+            'stock' => ['nullable', 'array'],
+            'stock.*' => ['nullable', 'integer', 'min:0', 'max:999999'],
+        ], ['name.required' => 'اكتبي اسم المنتج.']);
 
-        $validated['is_active'] = $request->boolean('is_active');
+        $colors = array_slice(Nezamy::splitList($v['colors'] ?? ''), 0, 20);
 
-        return $validated;
+        return [[
+            'name' => $v['name'],
+            'code' => $v['code'] ?? null,
+            'price' => (float) ($v['price'] ?? 0),
+            'cost' => (float) ($v['cost'] ?? 0),
+            'size_set_id' => $v['size_set_id'] ?? null,
+            'sizes' => array_values(array_unique(array_map('trim', $v['sizes'] ?? []))),
+            'colors' => $colors,
+            'low_at' => (int) ($v['low_at'] ?? 3),
+        ], array_map('intval', array_filter($v['stock'] ?? [], fn ($x) => $x !== null && $x !== ''))];
     }
 }

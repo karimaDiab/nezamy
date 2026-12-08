@@ -5,51 +5,49 @@ use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
-use App\Http\Controllers\ProductionOrderController;
-use App\Http\Controllers\PurchaseOrderController;
-use App\Http\Controllers\SalesOrderController;
-use App\Http\Controllers\SupplierController;
-use App\Http\Middleware\SetLocale;
+use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\SizeSetController;
+use App\Http\Controllers\StockController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return redirect()->route(auth()->check() ? 'dashboard' : 'login');
-});
-
-Route::get('/lang/{locale}', function (string $locale) {
-    if (in_array($locale, SetLocale::SUPPORTED_LOCALES, true)) {
-        session(['locale' => $locale]);
-    }
-
-    return back();
-})->name('locale.switch');
+Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : view('landing'))->name('home');
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthenticatedSessionController::class, 'create'])->name('login');
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
-
     Route::get('register', [RegisteredUserController::class, 'create'])->name('register');
     Route::post('register', [RegisteredUserController::class, 'store']);
-
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])->name('password.request');
     Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])->name('password.email');
-
     Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
     Route::post('reset-password', [NewPasswordController::class, 'store'])->name('password.store');
 });
 
 Route::middleware('auth')->group(function () {
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
 
-    Route::get('dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    Route::resource('orders', OrderController::class)->except('show');
+    Route::patch('orders/{order}/status', [OrderController::class, 'status'])->name('orders.status');
 
-    Route::resource('products', ProductController::class)->except('show');
     Route::resource('customers', CustomerController::class)->except('show');
-    Route::resource('suppliers', SupplierController::class)->except('show');
-    Route::resource('sales-orders', SalesOrderController::class)->except('show');
-    Route::resource('purchase-orders', PurchaseOrderController::class)->except('show');
-    Route::resource('production-orders', ProductionOrderController::class)->except('show');
+    Route::resource('products', ProductController::class)->except('show');
+
+    Route::get('stock', [StockController::class, 'index'])->name('stock.index');
+    Route::get('stock/receive', [StockController::class, 'form'])->defaults('mode', 'in')->name('stock.receive');
+    Route::get('stock/count', [StockController::class, 'form'])->defaults('mode', 'count')->name('stock.count');
+    Route::post('stock/{mode}', [StockController::class, 'store'])->whereIn('mode', ['in', 'count'])->name('stock.store');
+
+    Route::resource('sizes', SizeSetController::class)->except('show')->parameters(['sizes' => 'sizeSet']);
+
+    Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
+    Route::put('settings/brand', [SettingsController::class, 'brand'])->name('settings.brand');
+    Route::put('settings/me', [SettingsController::class, 'me'])->name('settings.me');
+    Route::put('settings/password', [SettingsController::class, 'password'])->name('settings.password');
+    Route::post('settings/team', [SettingsController::class, 'teamStore'])->name('settings.team.store');
+    Route::delete('settings/team/{user}', [SettingsController::class, 'teamDestroy'])->name('settings.team.destroy');
+    Route::post('settings/demo', [SettingsController::class, 'demo'])->name('settings.demo');
 });
