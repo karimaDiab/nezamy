@@ -52,6 +52,25 @@
     </div>
 
     <div class="pf-col">
+      @php $link = route('shop.show', $brand); @endphp
+      <div class="card" id="shop"><h3>🔗 لينك الطلب <span class="tag" style="margin-inline-start:auto;{{ $brand->shop_open ? 'background:#DDF5EC;color:#1FAA7C' : 'background:#FDE4E4;color:#E5484D' }}">{{ $brand->shop_open ? 'مفتوح' : 'مقفول' }}</span></h3>
+        <p class="muted small" style="line-height:1.8;margin:0 0 10px">حطّيه في البايو وابعتيه في الرسايل: العميلة بتختار المقاس واللون من اللي متاح عندك، والطلب بيوصلك هنا "جديد".</p>
+        <div class="link-box"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ $link }}</span></div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn sm" data-copy="{{ $link }}" data-copy-msg="اللينك اتنسخ ✓ ابعتيه للعميلات">📋 نسخ اللينك</button><a class="btn ghost sm" href="{{ $link }}" target="_blank" rel="noopener">فتح اللينك ↗</a></div>
+        @if ($owner)
+          <form method="POST" action="{{ route('settings.shop') }}" style="margin-top:16px;border-top:1px dashed var(--line);padding-top:14px">@csrf @method('PUT')
+            <div class="pf-form">
+              <label class="full" style="flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-weight:600"><input type="hidden" name="shop_open" value="0"><input type="checkbox" name="shop_open" value="1" style="width:18px;height:18px;accent-color:var(--coral)" @checked(old('shop_open', $brand->shop_open))> اللينك بيستقبل طلبات</label>
+              <label class="full">آخر اللينك<div style="display:flex;align-items:center;gap:6px;direction:ltr"><span class="muted small" style="white-space:nowrap">{{ url('s') }}/</span><input name="slug" value="{{ old('slug', $brand->slug) }}" dir="ltr" required></div></label>
+              <label>شحن القاهرة والجيزة<input type="number" min="0" name="ship_near" value="{{ old('ship_near', $brand->ship_near + 0) }}" required></label>
+              <label>شحن باقي المحافظات<input type="number" min="0" name="ship_far" value="{{ old('ship_far', $brand->ship_far + 0) }}" required></label>
+              <label class="full">رسالة فوق المنتجات (اختياري)<input name="shop_note" value="{{ old('shop_note', $brand->shop_note) }}" maxlength="300" placeholder="مثلاً: التوصيل من 2 لـ 4 أيام · الاستبدال خلال 3 أيام"></label>
+            </div>
+            <div class="pf-save"><button class="btn coral sm">حفظ</button></div>
+          </form>
+        @endif
+      </div>
+
       <div class="card" id="team"><h3>👭 فريق العمل <span class="tag" style="margin-inline-start:auto">{{ $team->count() }}</span></h3>
         <div class="team">
           @foreach ($team as $m)

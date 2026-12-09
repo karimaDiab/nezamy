@@ -2,7 +2,7 @@
 <x-layouts.app :title="$editing ? 'طلب #'.$order->number : 'طلب جديد'" tab="orders">
   <div class="form-page">
     <a class="crumb" href="{{ route('orders.index') }}">→ كل الطلبات</a>
-    <div class="form-title"><div class="bubble" style="width:48px;height:48px;font-size:22px;background:var(--coral-soft)">📦</div><h2>{{ $editing ? 'طلب #'.$order->number : 'طلب جديد' }}</h2>@if($editing)<x-badge :status="$order->status" />@endif</div>
+    <div class="form-title"><div class="bubble" style="width:48px;height:48px;font-size:22px;background:var(--coral-soft)">📦</div><h2>{{ $editing ? 'طلب #'.$order->number : 'طلب جديد' }}</h2>@if($editing)<x-badge :status="$order->status" />@if($order->channel === 'link')<span class="chan">🔗 جه من لينك الطلب</span>@endif @endif</div>
 
     <form method="POST" action="{{ $editing ? route('orders.update', $order) : route('orders.store') }}" id="orderForm">
       @csrf @if($editing) @method('PUT') @endif
@@ -43,7 +43,7 @@
       <div class="totals" id="totals"></div>
 
       @if ($editing && $order->events->count())
-        <div class="timeline">@foreach ($order->events as $i => $e)@if($i)<span class="tl-arrow">←</span>@endif<span class="tl"><i style="background:{{ Nezamy::STATUSES[$e->status]['c'] }}"></i>{{ Nezamy::STATUSES[$e->status]['label'] }}<span class="muted">{{ $e->created_at->translatedFormat('j M، g:i a') }}{{ $e->user ? ' · '.explode(' ', $e->user->name)[0] : '' }}</span></span>@endforeach</div>
+        <div class="timeline">@foreach ($order->events as $i => $e)@if($i)<span class="tl-arrow">←</span>@endif<span class="tl"><i style="background:{{ Nezamy::STATUSES[$e->status]['c'] }}"></i>{{ Nezamy::STATUSES[$e->status]['label'] }}<span class="muted">{{ $e->created_at->translatedFormat('j M، g:i a') }}{{ $e->user ? ' · '.explode(' ', $e->user->name)[0] : ($order->channel === 'link' && $i === 0 ? ' · العميلة من اللينك' : '') }}</span></span>@endforeach</div>
       @endif
 
       <div class="page-actions"><button class="btn coral">حفظ الطلب</button><a class="btn ghost" href="{{ route('orders.index') }}">إلغاء</a></div>

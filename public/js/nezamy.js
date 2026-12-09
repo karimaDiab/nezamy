@@ -171,7 +171,7 @@
 
   // نسخ جدول المقاسات للواتساب
   $$('[data-copy]').forEach(b => b.addEventListener('click', () => {
-    const txt = b.dataset.copy, done = () => toast('الجدول اتنسخ ✓ ابعتيه للعميلة على الواتساب');
+    const txt = b.dataset.copy, done = () => toast(b.dataset.copyMsg || 'الجدول اتنسخ ✓ ابعتيه للعميلة على الواتساب');
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(done, () => fallback(txt, done)); else fallback(txt, done);
   }));
   function fallback(txt, done) { const t = document.createElement('textarea'); t.value = txt; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('مقدرتش أنسخ'); } t.remove(); }

@@ -16,16 +16,16 @@ class OrderService
      * @param  array  $data  بيانات الطلب
      * @param  array<int, array{variant_id:int, qty:int, price:float}>  $items
      */
-    public function save(?Order $order, array $data, array $items, $at = null): Order
+    public function save(?Order $order, array $data, array $items, $at = null, ?int $brandId = null): Order
     {
-        return DB::transaction(function () use ($order, $data, $items, $at) {
+        return DB::transaction(function () use ($order, $data, $items, $at, $brandId) {
             $isNew = ! $order;
             $order ??= new Order;
             $oldStatus = $order->status;
 
             $order->fill($data);
             if ($isNew) {
-                $brandId = Auth::user()?->brand_id ?? $order->brand_id;
+                $brandId ??= Auth::user()?->brand_id;
                 $brand = Brand::whereKey($brandId)->lockForUpdate()->first();
                 $brand->increment('order_seq');
                 $order->brand_id = $brand->id;

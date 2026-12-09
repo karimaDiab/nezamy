@@ -9,11 +9,17 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\ShopController;
 use App\Http\Controllers\SizeSetController;
 use App\Http\Controllers\StockController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : view('landing'))->name('home');
+
+// لينك الطلب: مفتوح لأي حد معاه اللينك
+Route::get('s/{brand}', [ShopController::class, 'show'])->name('shop.show');
+Route::post('s/{brand}', [ShopController::class, 'store'])->middleware('throttle:8,1')->name('shop.store');
+Route::get('s/{brand}/done/{number}', [ShopController::class, 'done'])->middleware('signed')->whereNumber('number')->name('shop.done');
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthenticatedSessionController::class, 'create'])->name('login');
@@ -46,6 +52,7 @@ Route::middleware('auth')->group(function () {
     Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
     Route::put('settings/brand', [SettingsController::class, 'brand'])->name('settings.brand');
     Route::put('settings/me', [SettingsController::class, 'me'])->name('settings.me');
+    Route::put('settings/shop', [SettingsController::class, 'shop'])->name('settings.shop');
     Route::put('settings/password', [SettingsController::class, 'password'])->name('settings.password');
     Route::post('settings/team', [SettingsController::class, 'teamStore'])->name('settings.team.store');
     Route::delete('settings/team/{user}', [SettingsController::class, 'teamDestroy'])->name('settings.team.destroy');

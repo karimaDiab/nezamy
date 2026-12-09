@@ -49,6 +49,22 @@ class SettingsController extends Controller
         return back()->with('ok', 'بيانات البراند اتحفظت ✓');
     }
 
+    public function shop(Request $request): RedirectResponse
+    {
+        $this->ownerOnly($request);
+        $brand = $request->user()->brand;
+        $v = $request->validate([
+            'slug' => ['required', 'string', 'min:3', 'max:40', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/', Rule::unique('brands')->ignore($brand->id)],
+            'shop_open' => ['boolean'],
+            'ship_near' => ['required', 'numeric', 'min:0', 'max:9999'],
+            'ship_far' => ['required', 'numeric', 'min:0', 'max:9999'],
+            'shop_note' => ['nullable', 'string', 'max:300'],
+        ], ['slug.regex' => 'اللينك يبقى حروف إنجليزي صغيرة وأرقام وشَرطة (-) بس.', 'slug.unique' => 'اللينك ده مستخدم، جرّبي اسم تاني.']);
+        $brand->update([...$v, 'shop_open' => $request->boolean('shop_open')]);
+
+        return redirect(route('settings.index').'#shop')->with('ok', 'إعدادات لينك الطلب اتحفظت ✓');
+    }
+
     public function me(Request $request): RedirectResponse
     {
         $user = $request->user();

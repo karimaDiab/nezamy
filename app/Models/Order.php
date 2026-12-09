@@ -12,7 +12,7 @@ class Order extends Model
 {
     use BelongsToBrand;
 
-    protected $fillable = ['customer_id', 'status', 'payment', 'courier', 'tracking', 'shipping', 'discount', 'notes'];
+    protected $fillable = ['customer_id', 'status', 'payment', 'courier', 'tracking', 'shipping', 'discount', 'notes', 'channel'];
 
     protected function casts(): array
     {

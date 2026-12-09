@@ -11,7 +11,23 @@ class Brand extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'slug', 'phone', 'gov', 'bio', 'facebook', 'instagram', 'color'];
+    protected $fillable = ['name', 'slug', 'phone', 'gov', 'bio', 'facebook', 'instagram', 'color', 'shop_open', 'ship_near', 'ship_far', 'shop_note'];
+
+    protected function casts(): array
+    {
+        return ['shop_open' => 'boolean', 'ship_near' => 'float', 'ship_far' => 'float'];
+    }
+
+    /** مصاريف الشحن حسب المحافظة */
+    public function shippingFor(?string $gov): float
+    {
+        return in_array($gov, ['القاهرة', 'الجيزة'], true) ? $this->ship_near : $this->ship_far;
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
 
     protected static function booted(): void
     {

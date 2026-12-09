@@ -33,7 +33,7 @@
           <div class="col-head"><span class="dot" style="background:{{ $s['c'] }}"></span>{{ $s['label'] }}<span class="cnt">{{ $os->count() }}</span></div>
           @forelse ($os as $o)
             <div class="ocard" style="--c:{{ $s['c'] }}" onclick="location.href='{{ route('orders.edit', $o) }}'">
-              <div class="top"><span class="ono">#{{ $o->number }}</span><span>{{ $o->created_at->translatedFormat('j M') }}</span></div>
+              <div class="top"><span class="ono">#{{ $o->number }} @if ($o->channel === 'link')<span class="chan" title="الطلب جه من لينك الطلب">🔗 لينك</span>@endif</span><span>{{ $o->created_at->translatedFormat('j M') }}</span></div>
               <div class="name">{{ $o->customer->name }}</div><div class="meta">{{ $o->customer->gov }} · {{ $o->pieces() }} قطعة{{ $o->courier ? ' · '.$o->courier : '' }}</div>
               <div class="amt">{{ Nezamy::money($o->total()) }}</div>
               @if ($o->nextStatuses())<div class="acts">@include('partials.next-buttons', ['order' => $o, 'stop' => true])</div>@endif
@@ -50,7 +50,7 @@
     <div class="table-wrap"><table><thead><tr><th>رقم</th><th>العميل</th><th>المنتجات</th><th>الإجمالي</th><th>الدفع</th><th>الشحن</th><th>الحالة</th><th>الخطوة الجاية</th><th></th></tr></thead><tbody>
       @foreach ($orders as $o)
         <tr>
-          <td><div class="ono">#{{ $o->number }}</div><div class="muted small">{{ $o->created_at->translatedFormat('j M') }}</div></td>
+          <td><div class="ono">#{{ $o->number }}</div>@if ($o->channel === 'link')<span class="chan" style="margin-top:3px" title="الطلب جه من لينك الطلب">🔗 لينك</span>@endif<div class="muted small">{{ $o->created_at->translatedFormat('j M') }}</div></td>
           <td><div class="who"><x-avatar :name="$o->customer->name" /><div><div>{{ $o->customer->name }}</div><div class="ph" dir="ltr" style="text-align:right">{{ $o->customer->phone }}</div></div></div></td>
           <td><div class="items-summary">{{ $o->items->map(fn ($i) => $i->product->name.($i->variant->label() !== 'مقاس واحد' ? ' ('.$i->variant->label().')' : '').($i->qty > 1 ? ' ×'.$i->qty : ''))->join('، ') }}</div></td>
           <td><b>{{ Nezamy::money($o->total()) }}</b></td>

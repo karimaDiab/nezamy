@@ -72,6 +72,7 @@ class DemoSeeder
                 })->all();
                 $data = ['customer_id' => $cust->id, 'status' => $st === 'returned' ? 'shipping' : $st, 'payment' => $k % 4 === 1 ? 'فودافون كاش' : 'كاش عند الاستلام',
                     'courier' => $shipped ? $couriers[$k % 3] : null, 'tracking' => $shipped ? 'TRK'.(48210 + $k * 137) : null,
+                    'channel' => in_array($k, [0, 1, 4], true) ? 'link' : 'panel',
                     'shipping' => in_array($cust->gov, ['القاهرة', 'الجيزة'], true) ? 50 : 70, 'discount' => $k === 6 ? 50 : 0];
                 $order = $this->orders->save(null, $data, $items, $at);
                 if ($st === 'returned') {

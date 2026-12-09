@@ -1,6 +1,7 @@
 @props(['title' => null, 'tab' => null])
 @php
   $u = auth()->user();
+  $newCount = \App\Models\Order::where('status', 'new')->count();
   $nav = [
     ['dashboard', 'الرئيسية', 'home', 'dashboard'],
     ['orders.index', 'الطلبات', 'box', 'orders'],
@@ -30,10 +31,10 @@
     <button class="menu-btn" id="menuBtn" type="button" aria-label="القائمة"><x-icon name="menu" :stroke="2" /></button>
     <nav>
       @foreach ($nav as [$route, $label, $icon, $key])
-        <a href="{{ route($route) }}" class="{{ $tab === $key ? 'active' : '' }}"><x-icon :name="$icon" />{{ $label }}</a>
+        <a href="{{ route($route) }}" class="{{ $tab === $key ? 'active' : '' }}"><x-icon :name="$icon" />{{ $label }}@if ($key === 'orders' && $newCount)<span class="nav-n" title="طلبات جديدة">{{ $newCount }}</span>@endif</a>
       @endforeach
     </nav>
-    <div class="side-foot"><b>المرحلة التالتة ✨</b>نظامك بقى شغال على سيرفر حقيقي: بياناتك محفوظة، وفريقك يقدر يشتغل معاكي.</div>
+    <div class="side-foot"><b>جديد: لينك الطلب 🔗</b>العميلة تطلب بنفسها والطلب يوصلك هنا. <a href="{{ route('settings.index') }}#shop" style="color:#FFB39E;font-weight:700;text-decoration:none">هاتي اللينك ←</a></div>
     <div class="user-box {{ $tab === 'profile' ? 'on' : '' }}">
       <a class="who-click" href="{{ route('settings.index') }}#me" title="حسابي"><x-avatar :name="$u->name" :color="$u->brand->color" /><div style="min-width:0"><div class="n">{{ $u->name }}</div><div class="b">{{ $u->isOwner() ? 'صاحبة البراند' : 'فريق العمل' }}</div></div></a>
       <form method="POST" action="{{ route('logout') }}" data-confirm="هتخرجي من حسابك، وهتحتاجي كلمة السر علشان تدخلي تاني." data-yes="تسجيل خروج">@csrf<button title="تسجيل خروج" aria-label="تسجيل خروج"><x-icon name="logout" :stroke="2" /></button></form>
