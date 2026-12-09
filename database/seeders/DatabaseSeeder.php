@@ -2,22 +2,23 @@
 
 namespace Database\Seeders;
 
+use App\Models\Brand;
 use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Services\DemoSeeder;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Auth;
 
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed the application's database.
+     * براند تجريبي ببيانات كاملة: demo@nezamy.test / password
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $brand = Brand::create(['name' => 'براند تجريبي', 'gov' => 'القاهرة']);
+        $user = User::create(['brand_id' => $brand->id, 'role' => 'owner', 'name' => 'كريمة', 'email' => 'demo@nezamy.test', 'phone' => '01000000000', 'password' => 'password']);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        Auth::setUser($user);
+        app(DemoSeeder::class)->run();
     }
 }
