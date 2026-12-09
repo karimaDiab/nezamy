@@ -34,6 +34,20 @@ class Nezamy
 
     public const SOURCES = ['فيسبوك', 'إنستجرام', 'واتساب', 'تيك توك', 'الموقع', 'أخرى'];
 
+    public const SUPPLIER_KINDS = ['مصنع / ورشة', 'قماش', 'إكسسوارات وخامات', 'تغليف', 'بضاعة جاهزة', 'أخرى'];
+
+    public const ENTRIES = [
+        'purchase' => ['label' => 'فاتورة شراء', 'c' => '#E0900C', 'bg' => '#FFF1D6', 'i' => '🧾'],
+        'production' => ['label' => 'تصنيع', 'c' => '#0EA5A4', 'bg' => '#D9F4F3', 'i' => '✂'],
+        'payment' => ['label' => 'دفعة', 'c' => '#1FAA7C', 'bg' => '#DDF5EC', 'i' => '💸'],
+    ];
+
+    public const PROD = [
+        'open' => ['label' => 'في التصنيع', 'c' => '#3D7BF5', 'bg' => '#E6EEFF'],
+        'done' => ['label' => 'اتقفل ✓', 'c' => '#1FAA7C', 'bg' => '#DDF5EC'],
+        'cancelled' => ['label' => 'اتلغى', 'c' => '#8A8494', 'bg' => '#EFECF1'],
+    ];
+
     public const COD = 'كاش عند الاستلام';
 
     /** حالة الفلوس: [الاسم، اللون، الخلفية] */
@@ -68,6 +82,7 @@ class Nezamy
         'in' => ['label' => 'توريد', 'c' => '#1FAA7C', 'bg' => '#DDF5EC', 'i' => '↓'],
         'sale' => ['label' => 'اتخصم لطلب', 'c' => '#FF6B4A', 'bg' => '#FFE7E0', 'i' => '↑'],
         'back' => ['label' => 'رجع المخزن', 'c' => '#3D7BF5', 'bg' => '#E6EEFF', 'i' => '↩'],
+        'make' => ['label' => 'من التصنيع', 'c' => '#0EA5A4', 'bg' => '#D9F4F3', 'i' => '✂'],
         'adjust' => ['label' => 'جرد', 'c' => '#8B5CF6', 'bg' => '#F0EAFF', 'i' => '✎'],
     ];
 

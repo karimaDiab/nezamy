@@ -33,6 +33,8 @@ $P = [
   'eye' => '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
   'arrow' => '<path d="M19 12H5"/><path d="m11 6-6 6 6 6"/>',
   'shield' => '<path d="M12 3 4.5 6v6c0 4.5 3.2 8 7.5 9 4.3-1 7.5-4.5 7.5-9V6L12 3Z"/><path d="m9 12 2 2 4-4"/>',
+  'scissors' => '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M8.1 15.9 20 4"/>',
+  'factory' => '<path d="M3 21V10l5 3V10l5 3V7l8 4v10H3Z"/><path d="M7 17h2M12 17h2M17 17h1"/>',
   'download' => '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
 ];
 @endphp

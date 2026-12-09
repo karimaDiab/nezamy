@@ -51,7 +51,7 @@ class TenancyTest extends TestCase
         }
         $this->assertSame(3, SizeSet::count());
         $o = Order::first();
-        foreach (['/dashboard', '/orders', '/orders?view=board', '/customers', '/products', '/stock', '/stock?filter=low', '/sizes', '/settings', '/orders/create', "/orders/{$o->id}/edit", '/products/create', '/sizes/create', '/stock/receive', '/stock/count', '/shipping', '/shipping/settle/أرامكس', '/orders/print'] as $url) {
+        foreach (['/dashboard', '/orders', '/orders?view=board', '/customers', '/products', '/stock', '/stock?filter=low', '/sizes', '/settings', '/orders/create', "/orders/{$o->id}/edit", '/products/create', '/sizes/create', '/stock/receive', '/stock/count', '/shipping', '/shipping/settle/أرامكس', '/orders/print', '/suppliers', '/suppliers/create', '/suppliers/1', '/suppliers/1/edit', '/production', '/production?status=done', '/production/create', '/production/1', '/production/2'] as $url) {
             $this->get($url)->assertOk();
         }
     }

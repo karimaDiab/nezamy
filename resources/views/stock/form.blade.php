@@ -8,7 +8,12 @@
       @csrf <input type="hidden" name="product_id" value="{{ $product->id }}">
       <div class="sec"><div class="sec-t">{{ $IN ? 'كام قطعة وصلت من كل مقاس؟' : 'اكتبي العدد اللي على الرف فعلاً' }}</div>
         @include('stock.matrix', ['p' => $product, 'mode' => $mode])</div>
-      <div class="sec"><div class="form"><label class="full">ملاحظة<input name="note" value="{{ old('note') }}" placeholder="{{ $IN ? 'مثلاً: من المصنع، فاتورة رقم 52' : 'مثلاً: جرد آخر الشهر' }}"></label></div></div>
+      <div class="sec"><div class="form">
+        @if ($IN)
+          <label>من مورد؟ (اختياري)<select name="supplier_id"><option value="">—</option>@foreach ($suppliers as $sp)<option value="{{ $sp->id }}" @selected((int) old('supplier_id') === $sp->id)>{{ $sp->name }}</option>@endforeach</select></label>
+          <label>قيمة الفاتورة<input name="amount" type="number" step="0.01" min="0" inputmode="decimal" value="{{ old('amount') }}" placeholder="بتتسجل على حساب المورد">@error('amount')<span class="ferr">{{ $message }}</span>@enderror</label>
+        @endif
+        <label class="full">ملاحظة<input name="note" value="{{ old('note') }}" placeholder="{{ $IN ? 'مثلاً: فاتورة رقم 52' : 'مثلاً: جرد آخر الشهر' }}"></label></div></div>
       <div class="page-actions"><button class="btn coral">{{ $IN ? 'ضيفي للمخزن' : 'حفظ الجرد' }}</button><a class="btn ghost" href="{{ route('stock.index') }}">إلغاء</a></div>
     </form>
   </div>

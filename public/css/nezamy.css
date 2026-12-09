@@ -582,3 +582,17 @@ aside nav a.active .nav-n{background:#fff;color:var(--coral)}
 .settle-box .big{font-size:24px;font-weight:700}
 .money{display:inline-block;border-radius:8px;padding:2px 9px;font-size:12px;font-weight:600;margin-top:4px}
 @media (max-width:640px){.grid2{grid-template-columns:1fr}}
+
+/* ── التصنيع ── */
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.prod{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;padding:18px;transition:.15s}
+.prod:hover{transform:translateY(-2px)}
+.pd-top{display:flex;align-items:center;gap:8px}
+.pd-top .ono{margin-inline-end:auto}
+.pd-name{font-weight:700;font-size:16px}
+.pbar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:8px}
+.pbar.big{height:14px;margin:0 0 10px}
+.pbar i{display:block;height:100%;background:linear-gradient(270deg,#0EA5A4,#7BDDB8);border-radius:99px}
+.pd-foot{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2)}
+.chk{flex-direction:row!important;align-items:center;justify-content:flex-start;gap:8px!important;cursor:pointer;align-self:center}
+.chk input{width:18px!important;height:18px;flex:none;accent-color:var(--coral)}

@@ -12,7 +12,7 @@ class StockMove extends Model
 
     public const UPDATED_AT = null;
 
-    protected $fillable = ['brand_id', 'product_variant_id', 'order_id', 'user_id', 'qty', 'type', 'note', 'created_at'];
+    protected $fillable = ['brand_id', 'product_variant_id', 'order_id', 'production_id', 'user_id', 'qty', 'type', 'note', 'created_at'];
 
     protected function casts(): array
     {
@@ -22,6 +22,11 @@ class StockMove extends Model
     public function variant(): BelongsTo
     {
         return $this->belongsTo(ProductVariant::class, 'product_variant_id');
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 
     public function order(): BelongsTo

@@ -10,6 +10,8 @@
     ['products.index', 'المنتجات', 'bag', 'products'],
     ['stock.index', 'المخزن', 'warehouse', 'stock'],
     ['sizes.index', 'المقاسات', 'ruler', 'sizes'],
+    ['production.index', 'التصنيع', 'scissors', 'production'],
+    ['suppliers.index', 'الموردين', 'factory', 'suppliers'],
     ['settings.index', 'الإعدادات', 'gear', 'settings'],
   ];
 @endphp

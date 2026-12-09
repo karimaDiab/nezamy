@@ -15,13 +15,13 @@ use Illuminate\Support\Facades\DB;
  */
 class StockService
 {
-    public function move(ProductVariant $variant, int $qty, string $type, ?string $note = null, ?Order $order = null, $at = null): void
+    public function move(ProductVariant $variant, int $qty, string $type, ?string $note = null, ?Order $order = null, $at = null, ?int $productionId = null): void
     {
         if ($qty === 0) {
             return;
         }
 
-        DB::transaction(function () use ($variant, $qty, $type, $note, $order, $at) {
+        DB::transaction(function () use ($variant, $qty, $type, $note, $order, $at, $productionId) {
             ProductVariant::whereKey($variant->id)->lockForUpdate()->first();
             ProductVariant::whereKey($variant->id)->increment('stock', $qty);
             $variant->stock += $qty;
@@ -30,6 +30,7 @@ class StockService
                 'brand_id' => $variant->product()->withoutGlobalScopes()->value('brand_id'),
                 'product_variant_id' => $variant->id,
                 'order_id' => $order?->id,
+                'production_id' => $productionId,
                 'user_id' => Auth::id(),
                 'qty' => $qty,
                 'type' => $type,

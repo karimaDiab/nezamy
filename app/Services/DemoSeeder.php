@@ -7,13 +7,14 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\Settlement;
 use App\Models\SizeSet;
+use App\Models\Supplier;
 use App\Support\Nezamy;
 use Illuminate\Support\Facades\DB;
 
 /** بيانات تجريبية للبراند الحالي، بتعدّي على نفس الخدمات علشان المخزن يفضل مظبوط */
 class DemoSeeder
 {
-    public function __construct(private ProductService $products, private OrderService $orders, private StockService $stock) {}
+    public function __construct(private ProductService $products, private OrderService $orders, private StockService $stock, private ProductionService $production) {}
 
     public function run(): void
     {
@@ -92,6 +93,25 @@ class DemoSeeder
                 $s->forceFill(['created_at' => $ago(2), 'updated_at' => $ago(2)])->save();
                 Order::whereIn('id', $due->pluck('id'))->update(['settlement_id' => $s->id]);
             }
+
+            // الموردين والتصنيع
+            $ws = Supplier::create(['name' => 'ورشة أم أحمد', 'phone' => '01112223334', 'kind' => 'مصنع / ورشة', 'notes' => 'بتسلّم كل أسبوعين']);
+            $fab = Supplier::create(['name' => 'قماش الأزهر', 'phone' => '01223334445', 'kind' => 'قماش']);
+            $pack = Supplier::create(['name' => 'مطبعة النور', 'kind' => 'تغليف']);
+            $entry = fn ($sup, $type, $amount, $note, $d) => $sup->entries()->create(['type' => $type, 'amount' => $amount, 'note' => $note, 'on' => $ago($d)->toDateString(), 'user_id' => auth()->id()]);
+            $entry($fab, 'purchase', 4800, '60 متر كتان بيج وأسود', 20);
+            $entry($fab, 'payment', 3000, 'كاش', 20);
+            $entry($fab, 'purchase', 2600, '35 متر شيفون', 6);
+            $entry($pack, 'purchase', 950, '500 كيس بلوجو البراند', 12);
+            $entry($pack, 'payment', 950, 'فودافون كاش', 12);
+
+            $pick = fn ($p, $n) => $p->variants->where('archived', false)->take($n)->mapWithKeys(fn ($v) => [$v->id => 6])->all();
+            $done = $this->production->create($products[0], ['supplier_id' => $ws->id, 'unit_cost' => $products[0]->cost, 'due_on' => $ago(8)->toDateString(), 'notes' => 'نفس باترون الموسم اللي فات'], $pick($products[0], 4), $ago(18));
+            $this->production->receive($done, $done->items->mapWithKeys(fn ($i) => [$i->product_variant_id => $i->qty])->all(), false, null, $ago(9));
+            $entry($ws, 'payment', 2000, 'دفعة من حساب التصنيع', 7);
+            $part = $this->production->create($products[1], ['supplier_id' => $ws->id, 'unit_cost' => $products[1]->cost, 'due_on' => $ago(1)->toDateString()], $pick($products[1], 3), $ago(10));
+            $this->production->receive($part, [$part->items->first()->product_variant_id => 6], false, 'الدفعة الأولى', $ago(3));
+            $this->production->create($products[2], ['supplier_id' => $ws->id, 'unit_cost' => $products[2]->cost, 'due_on' => now()->addDays(10)->toDateString()], $pick($products[2], 3), $ago(2));
 
             $dress = $products[0]->variants->first(fn ($v) => $v->size === 'M' && $v->color === 'بيج');
             $this->stock->move($dress, 6, 'in', 'من المصنع — فاتورة 52', null, $ago(1));

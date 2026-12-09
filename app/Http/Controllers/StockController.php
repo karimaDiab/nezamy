@@ -46,7 +46,9 @@ class StockController extends Controller
         }
         $product = $products->firstWhere('id', (int) $request->product) ?? $products->first();
 
-        return view('stock.form', compact('products', 'product', 'mode'));
+        $suppliers = \App\Models\Supplier::orderBy('name')->get();
+
+        return view('stock.form', compact('products', 'product', 'mode', 'suppliers'));
     }
 
     public function store(Request $request, string $mode): RedirectResponse
@@ -56,7 +58,9 @@ class StockController extends Controller
             'qty' => ['nullable', 'array'],
             'qty.*' => ['nullable', 'integer', 'min:0', 'max:999999'],
             'note' => ['nullable', 'string', 'max:190'],
-        ]);
+            'supplier_id' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('suppliers', 'id')->where('brand_id', $request->user()->brand_id)],
+            'amount' => ['nullable', 'numeric', 'min:0', 'max:9999999', 'required_with:supplier_id'],
+        ], ['amount.required_with' => 'اكتبي قيمة الفاتورة علشان تتسجل على المورد.']);
         $product = Product::with('variants')->findOrFail($v['product_id']);
         $note = $v['note'] ?? null;
         $n = 0;
@@ -82,6 +86,12 @@ class StockController extends Controller
 
         if ($mode === 'in' && ! $n) {
             return back()->withInput()->withErrors(['qty' => 'اكتبي كمية لمقاس واحد على الأقل.']);
+        }
+        if ($mode === 'in' && ! empty($v['supplier_id']) && ($v['amount'] ?? 0) > 0) {
+            \App\Models\SupplierEntry::create([
+                'supplier_id' => $v['supplier_id'], 'type' => 'purchase', 'amount' => $v['amount'], 'user_id' => $request->user()->id,
+                'note' => "توريد {$n} قطعة — {$product->name}".($note ? " ({$note})" : ''), 'on' => today()->toDateString(),
+            ]);
         }
         $msg = $mode === 'in' ? "اتضاف {$n} قطعة للمخزن ✓" : ($n ? 'الجرد اتسجل ✓ ('.\App\Support\Nezamy::count($n, 'تعديل', 'تعديلات').')' : 'الجرد مطابق للمخزن ✓');
 
