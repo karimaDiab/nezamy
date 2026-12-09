@@ -29,8 +29,28 @@
     $('.x', m).onclick = close; $('[data-no]', m).onclick = close;
     $('[data-yes]', m).onclick = () => { close(); onYes(); };
   }
+  // "مع الشحن": نسأل عن شركة الشحن ورقم البوليصة قبل ما الطلب يتحرك
+  function askShip(f) {
+    const C = JSON.parse(($('#nzConst') || {}).textContent || '{"couriers":[]}').couriers, m = $('#modal');
+    m.innerHTML = `<div class="modal-head"><div class="bubble" style="width:44px;height:44px;font-size:20px;background:#FFE7E0">🚚</div><h3>شحن طلب #${esc(f.dataset.ship)}</h3><button class="x" type="button">✕</button></div>
+      <div class="modal-body"><div class="sec" style="margin:0"><div class="form" style="grid-template-columns:1fr">
+        <label>شركة الشحن<select data-c><option value="">اختاري…</option>${C.map(c => `<option ${c === f.dataset.courier ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+        <label>رقم البوليصة (اختياري)<input data-t dir="ltr" value="${esc(f.dataset.tracking || '')}" placeholder="TRK..."></label></div></div></div>
+      <div class="modal-foot"><button class="btn coral" type="button" data-yes>← مع الشحن</button><button class="btn ghost" type="button" data-no>رجوع</button></div>`;
+    $('#overlay').classList.add('open');
+    const close = () => $('#overlay').classList.remove('open');
+    $('.x', m).onclick = close; $('[data-no]', m).onclick = close;
+    setTimeout(() => $('[data-c]', m).focus(), 50);
+    $('[data-yes]', m).onclick = () => {
+      const c = $('[data-c]', m).value;
+      if (!c) { $('[data-c]', m).focus(); toast('اختاري شركة الشحن'); return; }
+      f.insertAdjacentHTML('beforeend', `<input type="hidden" name="courier" value="${esc(c)}"><input type="hidden" name="tracking" value="${esc($('[data-t]', m).value.trim())}">`);
+      close(); f.dataset.ok = 1; f.submit();
+    };
+  }
   document.addEventListener('submit', e => {
     const f = e.target;
+    if (f.dataset.ship !== undefined && !f.dataset.ok) { e.preventDefault(); askShip(f); return; }
     if (f.dataset.confirm && !f.dataset.ok) {
       e.preventDefault();
       ask(f.dataset.confirm, f.dataset.yes || 'أيوه، كمّلي', () => { f.dataset.ok = 1; f.submit(); });
@@ -175,4 +195,25 @@
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(done, () => fallback(txt, done)); else fallback(txt, done);
   }));
   function fallback(txt, done) { const t = document.createElement('textarea'); t.value = txt; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('مقدرتش أنسخ'); } t.remove(); }
+})();
+
+/* تسوية شركة الشحن: احسبي المفروض والخصم */
+(() => {
+  const f = document.getElementById('settleForm');
+  if (!f) return;
+  const boxes = [...f.querySelectorAll('input[name="orders[]"]')], all = document.getElementById('stAll');
+  const rec = document.getElementById('stReceived'), exp = document.getElementById('stExpected'), fees = document.getElementById('stFees'), cnt = document.getElementById('stCount');
+  const fmt = n => (Math.round(n * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ج.م';
+  let last = null;
+  const calc = (sync) => {
+    const on = boxes.filter(b => b.checked), sum = on.reduce((t, b) => t + +b.dataset.amt, 0);
+    if (sync && (last === null || +rec.value === last)) rec.value = Math.round(sum * 100) / 100;
+    last = sum; exp.textContent = fmt(sum); cnt.textContent = on.length;
+    fees.textContent = fmt(Math.max(0, sum - (+rec.value || 0)));
+    all.checked = on.length === boxes.length;
+  };
+  boxes.forEach(b => b.addEventListener('change', () => calc(true)));
+  all.addEventListener('change', () => { boxes.forEach(b => (b.checked = all.checked)); calc(true); });
+  rec.addEventListener('input', () => calc(false));
+  last = +rec.value; calc(false);
 })();

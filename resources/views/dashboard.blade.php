@@ -27,7 +27,7 @@
     <div class="alert-bar"><div class="bubble">🔔</div><div class="grow"><b>مقاسات محتاجة تتطلب ({{ $need->count() }})</b><br>{{ $need->take(3)->map(fn ($x) => $x['p']->name.' ('.$x['v']->label().': '.($x['v']->stock <= 0 ? 'خلص' : 'فاضل '.$x['v']->stock).')')->implode('، ') }}{{ $need->count() > 3 ? ' وغيرهم' : '' }}</div><a class="btn sm" href="{{ route('stock.index') }}">افتحي المخزن ←</a></div>
   @endif
   <div class="grid3">
-    <div class="card mini-card"><div class="bubble" style="background:#FFE7E0">🚚</div><div><div class="l">فلوس لسه مع شركات الشحن</div><div class="v">{{ Nezamy::money($withCourier) }}</div><div class="muted small">{{ Nezamy::count($shippingCount, 'طلب', 'طلبات') }} في الطريق</div></div></div>
+    <a class="card mini-card" href="{{ route('shipping.index') }}" style="text-decoration:none;color:inherit"><div class="bubble" style="background:#FFE7E0">🚚</div><div><div class="l">فلوس اتسلّمت ولسه مع شركات الشحن</div><div class="v">{{ Nezamy::money($withCourier) }}</div><div class="muted small">و{{ Nezamy::money($transitCod) }} في {{ Nezamy::count($shippingCount, 'طلب', 'طلبات') }} لسه في الطريق</div></div></a>
     <div class="card mini-card"><div class="ring" style="background:conic-gradient({{ $ring }} {{ $retRate * 3.6 }}deg,var(--soft) 0)"><span>{{ $retRate }}%</span></div><div><div class="l">نسبة المرتجعات</div><div class="v" style="font-size:18px">{{ $returnedCount }} من {{ $closed }}</div><div class="muted small">طلب اتقفل</div></div></div>
     <div class="card mini-card"><div class="bubble" style="background:#F0EAFF">💜</div><div><div class="l">العملاء</div><div class="v">{{ $customers }}</div><div class="muted small">{{ $repeat }} رجعوا اشتروا تاني</div></div></div>
   </div>

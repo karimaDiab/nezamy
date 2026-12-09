@@ -9,6 +9,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\ShippingController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\SizeSetController;
 use App\Http\Controllers\StockController;
@@ -37,6 +38,12 @@ Route::middleware('auth')->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
 
     Route::resource('orders', OrderController::class)->except('show');
+    Route::get('orders/print', [ShippingController::class, 'print'])->name('orders.print');
+    Route::patch('orders/{order}/paid', [ShippingController::class, 'paid'])->name('orders.paid');
+    Route::get('shipping', [ShippingController::class, 'index'])->name('shipping.index');
+    Route::get('shipping/settle/{courier}', [ShippingController::class, 'settleForm'])->name('shipping.settle');
+    Route::post('shipping/settlements', [ShippingController::class, 'settle'])->name('shipping.settlements.store');
+    Route::delete('shipping/settlements/{settlement}', [ShippingController::class, 'destroySettlement'])->name('shipping.settlements.destroy');
     Route::patch('orders/{order}/status', [OrderController::class, 'status'])->name('orders.status');
 
     Route::resource('customers', CustomerController::class)->except('show');

@@ -88,7 +88,15 @@ class OrderController extends Controller
 
     public function status(Request $request, Order $order): RedirectResponse
     {
-        $request->validate(['status' => ['required', Rule::in($order->nextStatuses())]]);
+        $request->validate([
+            'status' => ['required', Rule::in($order->nextStatuses())],
+            'courier' => [Rule::requiredIf($request->status === 'shipping' && ! $order->courier), 'nullable', Rule::in(Nezamy::COURIERS)],
+            'tracking' => ['nullable', 'string', 'max:60'],
+        ], ['courier.required' => 'اختاري شركة الشحن الأول.']);
+        if ($request->status === 'shipping') {
+            $order->courier = $request->courier ?: $order->courier;
+            $order->tracking = $request->tracking ?: $order->tracking;
+        }
         $this->orders->moveTo($order, $request->status);
         $msg = "طلب #{$order->number} بقى: ".Nezamy::STATUSES[$order->status]['label'];
         if ($order->status === 'shipping' && ! $order->tracking) {

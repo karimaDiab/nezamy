@@ -5,6 +5,7 @@
   $nav = [
     ['dashboard', 'الرئيسية', 'home', 'dashboard'],
     ['orders.index', 'الطلبات', 'box', 'orders'],
+    ['shipping.index', 'الشحن والتحصيل', 'truck', 'shipping'],
     ['customers.index', 'العملاء', 'users', 'customers'],
     ['products.index', 'المنتجات', 'bag', 'products'],
     ['stock.index', 'المخزن', 'warehouse', 'stock'],
@@ -48,6 +49,7 @@
   </main>
 </div>
 <div class="overlay" id="overlay"><div class="modal small" id="modal"></div></div>
+<script type="application/json" id="nzConst">{!! json_encode(['couriers' => \App\Support\Nezamy::COURIERS], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
 <div class="toast" id="toast" data-msg="{{ session('ok') }}"></div>
 <script src="{{ asset('js/nezamy.js') }}?v={{ filemtime(public_path('js/nezamy.js')) }}"></script>
 @stack('scripts')

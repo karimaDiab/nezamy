@@ -16,12 +16,44 @@ class Order extends Model
 
     protected function casts(): array
     {
-        return ['shipping' => 'float', 'discount' => 'float', 'number' => 'integer'];
+        return ['paid_at' => 'datetime', 'shipping' => 'float', 'discount' => 'float', 'number' => 'integer'];
     }
 
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
+    }
+
+    public function settlement(): BelongsTo
+    {
+        return $this->belongsTo(Settlement::class);
+    }
+
+    /** كاش عند الاستلام: الفلوس بتعدّي على شركة الشحن */
+    public function isCod(): bool
+    {
+        return ! $this->payment || $this->payment === Nezamy::COD;
+    }
+
+    /**
+     * الفلوس فين؟ null لو لسه بدري أو الطلب اتقفل من غير فلوس.
+     * transit: في الطريق · courier: اتسلّم والفلوس مع شركة الشحن · collected: وصلتك
+     * awaiting: تحويل لسه ما وصلش · paid: التحويل وصل
+     */
+    public function moneyState(): ?string
+    {
+        if (in_array($this->status, ['cancelled', 'returned'], true)) {
+            return null;
+        }
+        if (! $this->isCod()) {
+            return $this->paid_at ? 'paid' : 'awaiting';
+        }
+
+        return match ($this->status) {
+            'shipping' => 'transit',
+            'delivered' => $this->settlement_id ? 'collected' : 'courier',
+            default => null,
+        };
     }
 
     public function items(): HasMany

@@ -54,7 +54,7 @@
           <td><div class="who"><x-avatar :name="$o->customer->name" /><div><div>{{ $o->customer->name }}</div><div class="ph" dir="ltr" style="text-align:right">{{ $o->customer->phone }}</div></div></div></td>
           <td><div class="items-summary">{{ $o->items->map(fn ($i) => $i->product->name.($i->variant->label() !== 'مقاس واحد' ? ' ('.$i->variant->label().')' : '').($i->qty > 1 ? ' ×'.$i->qty : ''))->join('، ') }}</div></td>
           <td><b>{{ Nezamy::money($o->total()) }}</b></td>
-          <td><span class="tag">{{ $o->payment ?: '—' }}</span></td>
+          <td><span class="tag">{{ $o->payment ?: '—' }}</span>@if ($m = $o->moneyState())@php [$ml, $mc, $mb] = Nezamy::MONEY[$m]; @endphp<div><span class="money" style="color:{{ $mc }};background:{{ $mb }}">{{ $ml }}</span></div>@endif</td>
           <td>{{ $o->courier ?: '—' }}@if($o->tracking)<div class="muted small" dir="ltr" style="text-align:right">{{ $o->tracking }}</div>@endif</td>
           <td><x-badge :status="$o->status" /></td>
           <td><div class="row-actions">@include('partials.next-buttons', ['order' => $o])@if(!$o->nextStatuses())<span class="muted">—</span>@endif</div></td>

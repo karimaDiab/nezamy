@@ -3,7 +3,9 @@
 namespace App\Services;
 
 use App\Models\Customer;
+use App\Models\Order;
 use App\Models\Product;
+use App\Models\Settlement;
 use App\Models\SizeSet;
 use App\Support\Nezamy;
 use Illuminate\Support\Facades\DB;
@@ -78,6 +80,17 @@ class DemoSeeder
                 if ($st === 'returned') {
                     $this->orders->moveTo($order, 'returned', $at->copy()->addDays(2));
                 }
+            }
+
+            // تحصيل: تحويلات قديمة وصلت، وتسوية مايلرز على الطلبات القديمة
+            Order::where('payment', '!=', Nezamy::COD)->whereIn('status', ['prepared', 'shipping', 'delivered'])->where('created_at', '<', $ago(3))
+                ->get()->each(fn ($o) => $o->forceFill(['paid_at' => $o->created_at->copy()->addHours(3)])->save());
+            $due = Order::with('items')->where('courier', 'مايلرز')->where('status', 'delivered')->where('payment', Nezamy::COD)->where('created_at', '<', $ago(5))->get();
+            if ($due->isNotEmpty()) {
+                $exp = $due->sum(fn ($o) => $o->total());
+                $s = Settlement::create(['courier' => 'مايلرز', 'expected' => $exp, 'received' => $exp - 15 * $due->count(), 'note' => 'تحويل بنكي', 'user_id' => auth()->id()]);
+                $s->forceFill(['created_at' => $ago(2), 'updated_at' => $ago(2)])->save();
+                Order::whereIn('id', $due->pluck('id'))->update(['settlement_id' => $s->id]);
             }
 
             $dress = $products[0]->variants->first(fn ($v) => $v->size === 'M' && $v->color === 'بيج');

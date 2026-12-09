@@ -46,8 +46,17 @@
         <div class="timeline">@foreach ($order->events as $i => $e)@if($i)<span class="tl-arrow">←</span>@endif<span class="tl"><i style="background:{{ Nezamy::STATUSES[$e->status]['c'] }}"></i>{{ Nezamy::STATUSES[$e->status]['label'] }}<span class="muted">{{ $e->created_at->translatedFormat('j M، g:i a') }}{{ $e->user ? ' · '.explode(' ', $e->user->name)[0] : ($order->channel === 'link' && $i === 0 ? ' · العميلة من اللينك' : '') }}</span></span>@endforeach</div>
       @endif
 
+      @if ($editing && ($m = $order->moneyState()))
+        @php [$ml, $mc, $mb] = Nezamy::MONEY[$m]; @endphp
+        <div class="timeline"><span class="tl">💰 الفلوس: <span class="money" style="margin:0;color:{{ $mc }};background:{{ $mb }}">{{ $ml }}</span>
+          @if ($order->settlement)<span class="muted">تسوية {{ $order->settlement->courier }} يوم {{ $order->settlement->created_at->translatedFormat('j M') }}</span>@endif
+          @if ($order->paid_at)<span class="muted">{{ $order->paid_at->translatedFormat('j M') }}</span>@endif</span>
+          @unless ($order->isCod())<button class="btn ghost sm" form="paidForm">{{ $order->paid_at ? 'لسه موصلتش' : 'الفلوس وصلت ✓' }}</button>@endunless</div>
+      @endif
+
       <div class="page-actions"><button class="btn coral">حفظ الطلب</button><a class="btn ghost" href="{{ route('orders.index') }}">إلغاء</a></div>
     </form>
+    @if ($editing && ! $order->isCod())<form method="POST" action="{{ route('orders.paid', $order) }}" id="paidForm" class="inline">@csrf @method('PATCH')</form>@endif
   </div>
   @php $od = ['products' => $products, 'items' => array_values($items)]; @endphp
   <script type="application/json" id="orderData">{!! json_encode($od, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>

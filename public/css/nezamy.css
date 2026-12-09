@@ -21,7 +21,7 @@ aside nav button.active .ic{stroke-width:2.2}
 .side-foot{margin-top:auto;background:linear-gradient(160deg,rgba(255,107,74,.18),rgba(139,92,246,.14));border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px;font-size:12px;color:#DCD4E6;line-height:1.7}
 .side-foot b{color:#fff;display:block;margin-bottom:2px}
 
-main{flex:1;padding:30px 34px 60px;min-width:0;max-width:1320px}
+main{flex:1;padding:30px 34px 60px;min-width:0}
 
 /* عناصر عامة */
 .phero{position:relative;overflow:hidden;border-radius:26px;padding:24px 28px;color:#fff;background:linear-gradient(118deg,var(--plum) 0%,#6B2C6F 58%,var(--coral) 125%);margin-bottom:20px;box-shadow:0 22px 40px -26px var(--plum)}
@@ -448,7 +448,7 @@ a.btn{text-decoration:none}
 .err-list ul{margin:0;padding-inline-start:18px}
 .ferr{color:var(--red);font-size:12px;font-weight:600}
 input.is-err,select.is-err{border-color:var(--red)}
-.form-page{max-width:860px}
+.form-page{max-width:none}
 .form-page .page-actions{display:flex;gap:8px;align-items:center;background:#fff;border-radius:20px;padding:16px 18px;box-shadow:var(--shadow);margin-top:6px;flex-wrap:wrap}
 .crumb{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;text-decoration:none;margin-bottom:10px}
 .crumb:hover{color:var(--coral)}
@@ -460,7 +460,7 @@ input.is-err,select.is-err{border-color:var(--red)}
 .pager .off{opacity:.45;box-shadow:none}
 .inline{display:inline}
 .tl-list{display:flex;flex-direction:column;gap:8px}
-.items-summary{font-size:12px;color:var(--muted);max-width:240px;white-space:normal;line-height:1.6}
+.items-summary{font-size:12px;color:var(--muted);max-width:460px;white-space:normal;line-height:1.6}
 .team{display:flex;flex-direction:column;gap:10px}
 .team .mv{padding:8px 0}
 .link-box{display:flex;gap:8px;align-items:center;background:#FAF6F1;border-radius:14px;padding:10px 12px;font-size:13px;direction:ltr;justify-content:flex-end}
@@ -561,3 +561,24 @@ aside nav a.active .nav-n{background:#fff;color:var(--coral)}
 .shop-main>.done{margin-top:46px}
 .shop-page .toast{bottom:92px;left:50%;transform:translate(-50%,10px);max-width:calc(100% - 24px)}
 .shop-page .toast.show{transform:translate(-50%,0)}
+
+/* ── الشحن والتحصيل ── */
+.courier-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:22px}
+.courier{display:flex;flex-direction:column;gap:14px;padding:18px}
+.c-head{display:flex;align-items:center;gap:10px;font-size:16px}
+.c-head .bubble{width:38px;height:38px;border-radius:12px;background:#E6EEFF;display:grid;place-items:center;font-size:18px}
+.c-head .tag{margin-inline-start:auto}
+.c-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;font-size:12px;color:var(--muted)}
+.c-stats div{background:var(--soft);border-radius:12px;padding:8px 4px}
+.c-stats span{display:block;font-size:18px;font-weight:700;color:var(--ink)}
+.c-due{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1.5px dashed var(--line);padding-top:12px}
+.c-due b{font-size:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:18px;margin-bottom:22px}
+.grid2 .card h3{margin-top:0}
+.ship-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--soft)}
+.ship-row:last-child{border-bottom:0}
+.ship-row .ono{text-decoration:none;color:var(--coral)}
+.settle-box{align-items:end}
+.settle-box .big{font-size:24px;font-weight:700}
+.money{display:inline-block;border-radius:8px;padding:2px 9px;font-size:12px;font-weight:600;margin-top:4px}
+@media (max-width:640px){.grid2{grid-template-columns:1fr}}

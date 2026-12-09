@@ -75,7 +75,7 @@ class StockFlowTest extends TestCase
         $this->assertSame(3, $m->fresh()->stock);
 
         $this->patch("/orders/{$o->id}/status", ['status' => 'prepared']);
-        $this->patch("/orders/{$o->id}/status", ['status' => 'shipping']);
+        $this->patch("/orders/{$o->id}/status", ['status' => 'shipping', 'courier' => 'بوسطة']);
         $this->assertSame(3, $m->fresh()->stock, 'no double deduction');
 
         $this->patch("/orders/{$o->id}/status", ['status' => 'returned']);
