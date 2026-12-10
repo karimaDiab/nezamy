@@ -1,11 +1,16 @@
 @php use App\Support\Nezamy; @endphp
 <x-layouts.shop :brand="$brand">
+  <div class="trust">
+    <div><span class="ti">🚚</span><b>توصيل لكل المحافظات</b><small>القاهرة والجيزة {{ Nezamy::money($brand->ship_near) }} · باقي المحافظات {{ Nezamy::money($brand->ship_far) }}</small></div>
+    <div><span class="ti">💵</span><b>الدفع عند الاستلام</b><small>مش هتدفعي حاجة غير لما الطلب يوصلك</small></div>
+    <div><span class="ti">📞</span><b>بنأكد معاكي الأول</b><small>هنكلمك نراجع المقاس والعنوان قبل الشحن</small></div>
+  </div>
   @if ($brand->shop_note)<div class="shop-note">📣 {{ $brand->shop_note }}</div>@endif
 
   @if (! count($catalog))
     <div class="table-wrap"><div class="empty"><div class="e">🌸</div>لسه مفيش منتجات هنا، ارجعيلنا قريب.</div></div>
   @else
-    <div class="shop-h"><h2>اختاري اللي عاجبك</h2><span class="muted small">اختاري المقاس واللون وضيفي للطلب</span></div>
+    <div class="shop-h sp-head"><h2>اختاري اللي عاجبك</h2><span class="muted small">{{ count($catalog) }} {{ count($catalog) > 10 || count($catalog) < 3 ? 'منتج' : 'منتجات' }} · اختاري المقاس واللون وضيفي للطلب</span></div>
     <div class="sp-grid" id="spGrid"></div>
 
     <section class="checkout" id="checkout">

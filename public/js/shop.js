@@ -38,6 +38,7 @@
     state[p.id] = { size: z, color: c, qty: 1 };
   }
 
+  const total = p => p.variants.reduce((a, v) => a + Math.max(0, v.left), 0);
   function card(p) {
     const s = state[p.id], out = !p.variants.some(v => v.left > 0);
     const v = findV(p, s.size, s.color), avail = v ? v.left - inCart(v.id) : 0;
@@ -49,9 +50,10 @@
       else if (avail <= 3) hint = `فاضل ${avail} بس`;
     }
     return `<div class="sp-card ${out ? 'out' : ''}" data-p="${p.id}">
-      <div class="sp-thumb${p.image ? ' has-img' : ''}" ${p.image ? '' : `style="background:linear-gradient(135deg,${p.grad[0]},${p.grad[1]})"`}>${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : esc(p.initial)}<span class="pr">${money(p.price)}</span>${out ? '<span class="tag-out">خلص</span>' : ''}</div>
+      <div class="sp-thumb${p.image ? ' has-img' : ''}" ${p.image ? '' : `style="background:linear-gradient(135deg,${p.grad[0]},${p.grad[1]})"`}>${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : esc(p.initial)}${out ? '<span class="tag-out">خلص</span>' : (total(p) <= 3 ? `<span class="tag-low">فاضل ${total(p)} بس</span>` : '')}</div>
       <div class="sp-info">
         <div class="pn">${esc(p.name)}</div>
+        <div class="sp-price">${money(p.price)}</div>
         ${p.sizes.length ? `<div><div class="sp-lbl"><span>المقاس</span>${p.chart ? '<a data-chart>📏 جدول المقاسات</a>' : ''}</div><div class="sp-opts" style="margin-top:6px">${p.sizes.map(z => `<button type="button" class="opt ${z === s.size ? 'on' : ''}" data-size="${esc(z)}" ${sizeHas(p, z) ? '' : 'disabled'}>${esc(z)}</button>`).join('')}</div></div>` : ''}
         ${p.colors.length ? `<div><div class="sp-lbl"><span>اللون${s.color ? ': ' + esc(s.color) : ''}</span></div><div class="sp-opts" style="margin-top:6px">${p.colors.map(c => `<button type="button" class="opt ${c.name === s.color ? 'on' : ''}" data-color="${esc(c.name)}" ${leftOf(p, s.size, c.name) > 0 ? '' : 'disabled'} title="${esc(c.name)}"><i class="cdot" style="background:${c.hex}"></i>${esc(c.name)}</button>`).join('')}</div></div>` : ''}
         <div class="sp-hint ${avail > 0 && avail <= 3 ? 'low' : ''}">${hint}</div>
@@ -113,6 +115,7 @@
       <div><span>الشحن${gov.value ? ' لـ ' + esc(gov.value) : ''}</span><b>${sh === null ? '<span class="muted" style="font-weight:400">اختاري المحافظة</span>' : money(sh)}</b></div>
       <div class="big"><span>الإجمالي عند الاستلام</span><b>${money(sub + (sh || 0))}</b></div>`;
     $('#cbN').textContent = pieces(n); $('#cbT').textContent = money(sub);
+    const st = $('#stN'); if (st) { st.textContent = n; st.hidden = !n; }
     bar();
   }
   $('#cartList').addEventListener('click', e => {

@@ -25,13 +25,19 @@ class DashboardController extends Controller
         $closed = $delivered->count() + $returned->count();
 
         $top = fn ($c) => $c->sortDesc()->take(5)->all();
-        $byProduct = collect();
-        foreach ($active as $o) {
+        // الأكتر مبيعاً بالصورة: كام قطعة وكام فلوس
+        $best = [];
+        foreach ($active->where('status', '!=', 'returned') as $o) {
             foreach ($o->items as $i) {
-                $n = $i->product->name ?? 'منتج محذوف';
-                $byProduct[$n] = ($byProduct[$n] ?? 0) + $i->qty;
+                if (! $i->product) {
+                    continue;
+                }
+                $best[$i->product_id] ??= ['p' => $i->product, 'qty' => 0, 'money' => 0];
+                $best[$i->product_id]['qty'] += $i->qty;
+                $best[$i->product_id]['money'] += $i->qty * $i->price;
             }
         }
+        $best = collect($best)->sortByDesc('qty')->take(5)->values();
 
         $need = $products->flatMap(fn ($p) => $p->activeVariants()->filter(fn ($v) => $p->levelOf($v) !== 'ok')->map(fn ($v) => ['p' => $p, 'v' => $v]))
             ->sortBy(fn ($x) => $x['v']->stock)->values();
@@ -50,7 +56,8 @@ class DashboardController extends Controller
             'retRate' => $closed ? (int) round($returned->count() / $closed * 100) : 0,
             'customers' => Customer::count(),
             'repeat' => $active->countBy('customer_id')->filter(fn ($n) => $n > 1)->count(),
-            'topProducts' => $top($byProduct),
+            'best' => $best,
+            'latest' => $orders->sortByDesc('created_at')->take(6)->values(),
             'bySource' => $top($active->countBy(fn ($o) => $o->customer->source ?: 'غير محدد')),
             'byGov' => $top($active->countBy(fn ($o) => $o->customer->gov ?: 'غير محدد')),
             'need' => $need,

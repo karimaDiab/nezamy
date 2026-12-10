@@ -31,8 +31,29 @@
     <div class="card mini-card"><div class="ring" style="background:conic-gradient({{ $ring }} {{ $retRate * 3.6 }}deg,var(--soft) 0)"><span>{{ $retRate }}%</span></div><div><div class="l">نسبة المرتجعات</div><div class="v" style="font-size:18px">{{ $returnedCount }} من {{ $closed }}</div><div class="muted small">طلب اتقفل</div></div></div>
     <div class="card mini-card"><div class="bubble" style="background:#F0EAFF">💜</div><div><div class="l">العملاء</div><div class="v">{{ $customers }}</div><div class="muted small">{{ $repeat }} رجعوا اشتروا تاني</div></div></div>
   </div>
-  <div class="grid3">
-    <div class="card"><h3>🔥 الأكتر مبيعاً</h3>@include('partials.bars', ['rows' => $topProducts, 'color' => 'linear-gradient(270deg,#FF6B4A,#FFB36B)'])</div>
+  <div class="dash-row">
+    <div class="card"><h3>🧾 أحدث الطلبات<a class="h3-link" href="{{ route('orders.index') }}">كل الطلبات ←</a></h3>
+      <div class="latest">
+        @foreach ($latest as $o)
+          @php $first = $o->items->first()?->product; $more = $o->items->count() - 1; @endphp
+          <a class="lt-row" href="{{ route('orders.edit', $o) }}">
+            @if ($first)<x-thumb :product="$first" />@else<span class="thumb" style="background:var(--soft)"></span>@endif
+            <div class="lt-main"><div class="lt-t">{{ $o->customer->name }} <span class="muted small">#{{ $o->number }}</span>@if ($o->channel === 'link')<span class="chan">🔗</span>@endif</div>
+              <div class="lt-s">{{ $first?->name ?? '—' }}{{ $more > 0 ? ' +'.$more : '' }} · {{ $o->created_at->diffForHumans() }}</div></div>
+            <div class="lt-end"><b>{{ Nezamy::money($o->total()) }}</b><x-badge :status="$o->status" /></div>
+          </a>
+        @endforeach
+      </div>
+    </div>
+    <div class="card"><h3>🔥 الأكتر مبيعاً<a class="h3-link" href="{{ route('products.index') }}">المنتجات ←</a></h3>
+      @forelse ($best as $i => $b)
+        <div class="best-row"><span class="best-n">{{ $i + 1 }}</span><x-thumb :product="$b['p']" /><div class="lt-main"><div class="lt-t">{{ $b['p']->name }}</div><div class="lt-s">{{ Nezamy::money($b['money']) }}</div></div><div class="best-q"><b>{{ $b['qty'] }}</b><span>قطعة</span></div></div>
+      @empty
+        <div class="muted small">لسه مفيش مبيعات.</div>
+      @endforelse
+    </div>
+  </div>
+  <div class="grid3 grid2">
     <div class="card"><h3>📣 الطلبات جاية منين</h3>@include('partials.bars', ['rows' => $bySource, 'color' => 'linear-gradient(270deg,#8B5CF6,#C4A8FF)'])</div>
     <div class="card"><h3>📍 أكتر المحافظات</h3>@include('partials.bars', ['rows' => $byGov, 'color' => 'linear-gradient(270deg,#1FAA7C,#7BDDB8)'])</div>
   </div>

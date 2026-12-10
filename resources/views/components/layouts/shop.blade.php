@@ -17,6 +17,10 @@
   $ig = $brand->instagram ? (preg_match('/^https?:/', $brand->instagram) ? $brand->instagram : 'https://instagram.com/'.ltrim($brand->instagram, '@')) : null;
   $fb = $brand->facebook ? (preg_match('/^https?:/', $brand->facebook) ? $brand->facebook : 'https://'.ltrim($brand->facebook, '/')) : null;
 @endphp
+<div class="shop-top"><div class="shop-top-in">
+  <a class="st-brand" href="{{ route('shop.show', $brand) }}"><span class="st-av">{{ \App\Support\Nezamy::initial($brand->name) }}</span>{{ $brand->name }}</a>
+  <a class="st-cart" href="{{ route('shop.show', $brand) }}#checkout" aria-label="طلبك"><x-icon name="bag" /><span id="stN" hidden></span></a>
+</div></div>
 <header class="shop-cover"><i></i><i></i>
   <div class="shop-id">
     <a class="shop-av" href="{{ route('shop.show', $brand) }}">{{ \App\Support\Nezamy::initial($brand->name) }}</a>
