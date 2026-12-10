@@ -21,7 +21,7 @@ class SupplierController extends Controller
         $list = $all->filter(fn ($s) => $q === '' || str_contains($s->name, $q) || str_contains((string) $s->phone, $q) || str_contains($s->kind, $q))
             ->sortByDesc(fn ($s) => $s->balance());
 
-        $month = SupplierEntry::where('on', '>=', now()->startOfMonth()->toDateString());
+        $month = SupplierEntry::whereDate('on', '>=', now()->startOfMonth()->toDateString());
 
         return view('suppliers.index', [
             'list' => $list, 'q' => $q, 'count' => $all->count(),

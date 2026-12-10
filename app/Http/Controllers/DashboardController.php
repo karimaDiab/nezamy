@@ -41,7 +41,7 @@ class DashboardController extends Controller
             'counts' => $orders->countBy('status')->all(),
             'today' => $orders->filter(fn ($o) => $o->created_at->isToday())->count(),
             'sales' => $delivered->sum(fn ($o) => $o->subtotal() - $o->discount),
-            'profit' => $delivered->sum(fn ($o) => $o->items->sum(fn ($i) => ($i->price - $i->cost) * $i->qty) - $o->discount),
+            'profit' => app(\App\Services\ReportService::class)->summary(now()->toImmutable()->startOfMonth(), now()->toImmutable()->endOfDay())['net'],
             'withCourier' => $delivered->filter(fn ($o) => $o->moneyState() === 'courier')->sum(fn ($o) => $o->total()),
             'transitCod' => $shipping->filter(fn ($o) => $o->isCod())->sum(fn ($o) => $o->total()),
             'shippingCount' => $shipping->count(),

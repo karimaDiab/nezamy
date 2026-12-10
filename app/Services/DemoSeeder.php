@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Customer;
+use App\Models\Expense;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Settlement;
@@ -112,6 +113,12 @@ class DemoSeeder
             $part = $this->production->create($products[1], ['supplier_id' => $ws->id, 'unit_cost' => $products[1]->cost, 'due_on' => $ago(1)->toDateString()], $pick($products[1], 3), $ago(10));
             $this->production->receive($part, [$part->items->first()->product_variant_id => 6], false, 'الدفعة الأولى', $ago(3));
             $this->production->create($products[2], ['supplier_id' => $ws->id, 'unit_cost' => $products[2]->cost, 'due_on' => now()->addDays(10)->toDateString()], $pick($products[2], 3), $ago(2));
+
+            // مصروفات الشهر ده واللي فات
+            foreach ([[2, 'إعلانات', 450, 'إعلان فيسبوك وإنستجرام'], [5, 'تغليف', 150, 'شنط ورق وكروت شكر'], [1, 'نت وتليفون', 100, 'باقة الموبايل'],
+                [12, 'إعلانات', 250, 'إعلان تيك توك'], [33, 'إيجار', 1500, 'إيجار المخزن'], [35, 'تصوير ومحتوى', 600, 'سيشن تصوير الكوليكشن'], [40, 'مرتبات', 1200, 'مساعدة التجهيز']] as [$d, $c, $amt, $note]) {
+                Expense::create(['category' => $c, 'amount' => $amt, 'note' => $note, 'on' => $ago($d)->toDateString(), 'user_id' => auth()->id()]);
+            }
 
             $dress = $products[0]->variants->first(fn ($v) => $v->size === 'M' && $v->color === 'بيج');
             $this->stock->move($dress, 6, 'in', 'من المصنع — فاتورة 52', null, $ago(1));

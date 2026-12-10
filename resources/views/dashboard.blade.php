@@ -17,7 +17,7 @@
   @endphp
   <div class="hero"><div class="hero-top"><div><h2>{{ $h < 12 ? 'صباح الخير' : 'مساء الخير' }}، {{ explode(' ', auth()->user()->name)[0] }}</h2><div class="date">{{ now()->translatedFormat('l j F') }}</div></div>
     <div class="grow"></div><button type="button" class="btn ghost" style="background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25)" data-copy="{{ route('shop.show', auth()->user()->brand) }}" data-copy-msg="لينك الطلب اتنسخ ✓ ابعتيه للعميلات">🔗 لينك الطلب</button><a class="btn white" href="{{ route('orders.create') }}">+ طلب جديد</a></div></div>
-  <x-kpis :stats="[['label' => 'طلبات النهارده', 'value' => $today, 'icon' => 'cal'], ['label' => 'مبيعات اتسلّمت', 'value' => Nezamy::money($sales), 'icon' => 'wallet'], ['label' => 'ربح تقريبي', 'value' => Nezamy::money($profit), 'icon' => 'trend']]" />
+  <x-kpis :stats="[['label' => 'طلبات النهارده', 'value' => $today, 'icon' => 'cal'], ['label' => 'مبيعات اتسلّمت', 'value' => Nezamy::money($sales), 'icon' => 'wallet'], ['label' => 'صافي ربح الشهر ده', 'value' => Nezamy::money($profit), 'icon' => 'trend']]" />
   <div class="section-title">رحلة الطلبات (دوسي على أي مرحلة)</div>
   <div class="pipeline">
     @foreach (Nezamy::FLOW as $i => $s){!! ($i ? '<div class="arrow">←</div>' : '').$step($s) !!}@endforeach
