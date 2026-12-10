@@ -18,7 +18,12 @@ class ExpireHolds
         $brand = $request->route('brand');
         $id = $brand instanceof Brand ? $brand->id : $request->user()?->brand_id;
         if ($id) {
-            $this->holds->maybe($id);
+            // شغل خلفي: لو وقع (مثلاً قبل ما الـ migration يتعمل) الصفحة تفتح عادي ويتسجل الغلط
+            try {
+                $this->holds->maybe($id);
+            } catch (\Throwable $e) {
+                report($e);
+            }
         }
 
         return $next($request);
