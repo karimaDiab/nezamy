@@ -59,7 +59,7 @@ class DemoSeeder
                         $vi++;
                     }
                 }
-                $products[$pi] = $this->products->save(null, ['name' => $name, 'code' => $code, 'price' => $price, 'cost' => $cost, 'size_set_id' => $si === null ? null : $sets[$si]->id, 'sizes' => $sizes, 'colors' => $colors, 'low_at' => 3], $stock, $ago(9))->load('variants');
+                $products[$pi] = $this->products->save(null, ['name' => $name, 'code' => $code, 'price' => $price, 'cost' => $cost, 'size_set_id' => $si === null ? null : $sets[$si]->id, 'sizes' => $sizes, 'colors' => $colors, 'low_at' => 3, 'image' => $this->demoImage($code)], $stock, $ago(9))->load('variants');
             }
 
             $couriers = ['بوسطة', 'مايلرز', 'أرامكس'];
@@ -124,5 +124,17 @@ class DemoSeeder
             $this->stock->move($dress, 6, 'in', 'من المصنع — فاتورة 52', null, $ago(1));
             $this->stock->move($products[4]->variants->first(), -1, 'adjust', 'جرد — قطعة فيها عيب', null, $ago(2));
         });
+    }
+
+    /** صور المنتجات التجريبية من public/img/products/{الكود}.jpg لو موجودة */
+    private function demoImage(string $code): ?string
+    {
+        foreach (['jpg', 'jpeg', 'png', 'webp'] as $ext) {
+            if (is_file(public_path("img/products/{$code}.{$ext}"))) {
+                return "img/products/{$code}.{$ext}";
+            }
+        }
+
+        return null;
     }
 }

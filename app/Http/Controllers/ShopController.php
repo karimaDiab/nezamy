@@ -134,6 +134,7 @@ class ShopController extends Controller
                     'price' => (float) $p->price,
                     'grad' => Nezamy::gradFor($p->name),
                     'initial' => Nezamy::initial($p->name),
+                    'image' => $p->imageUrl(),
                     'sizes' => $p->sizes ?? [],
                     'colors' => collect($p->colors ?? [])->map(fn ($c) => ['name' => $c, 'hex' => Nezamy::colorHex($c)])->all(),
                     'variants' => $vars->map(fn ($v) => ['id' => $v->id, 'size' => $v->size, 'color' => $v->color, 'left' => max(0, min($v->stock - ($reserved[$v->id] ?? 0), 20))])->values()->all(),

@@ -3,9 +3,17 @@
   <div class="form-page">
     <a class="crumb" href="{{ route('products.index') }}">→ كل المنتجات</a>
     <div class="form-title"><div class="bubble" style="width:48px;height:48px;font-size:22px;background:var(--coral-soft)">🛍️</div><h2>{{ $editing ? 'تعديل منتج' : 'منتج جديد' }}</h2></div>
-    <form method="POST" action="{{ $editing ? route('products.update', $product) : route('products.store') }}" id="productForm">
+    <form method="POST" action="{{ $editing ? route('products.update', $product) : route('products.store') }}" id="productForm" enctype="multipart/form-data">
       @csrf @if($editing) @method('PUT') @endif
-      <div class="sec"><div class="form">
+      <div class="sec pimg-sec"><div class="pimg-col">
+        <label class="pimg" id="pImgBox">
+          <img id="pImgPrev" src="{{ $product->imageUrl() }}" alt="" @unless($product->image) hidden @endunless>
+          <span class="pimg-empty" @if($product->image) hidden @endif><b>📷 صورة المنتج</b><small>JPG أو PNG أو WEBP · لحد 5 ميجا<br>الأفضل صورة طولية بخلفية فاتحة</small></span>
+          <input type="file" name="image" id="pImg" accept="image/jpeg,image/png,image/webp">
+        </label>
+        <div class="pimg-acts"><label class="btn ghost sm" for="pImg">{{ $product->image ? 'غيّري الصورة' : 'اختاري صورة' }}</label>
+          @if ($product->image)<label class="chk small"><input type="checkbox" name="remove_image" value="1" id="pImgDel"> شيلي الصورة</label>@endif</div>
+      </div><div class="form pimg-form">
         <label class="full">اسم المنتج<input name="name" value="{{ old('name', $product->name) }}" required></label>
         <label>الكود<input name="code" dir="ltr" value="{{ old('code', $product->code) }}"></label>
         <label>سعر البيع<input type="number" min="0" step="0.01" name="price" value="{{ old('price', $product->price) }}"></label>

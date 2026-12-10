@@ -11,7 +11,7 @@
     @foreach ($products as $p)
       @php $g = Nezamy::gradFor($p->name); $lv = $p->level(); $L = Nezamy::LEVELS[$lv]; @endphp
       <div class="pcard">
-        <div class="thumb" style="background:linear-gradient(135deg,{{ $g[0] }},{{ $g[1] }})">{{ Nezamy::initial($p->name) }}</div>
+        <x-thumb :product="$p" />
         <div class="pn">{{ $p->name }}</div><div class="pc" dir="ltr" style="text-align:right">{{ $p->code ?: '—' }}</div>
         <div class="price">{{ Nezamy::money($p->price) }}</div>
         <div class="row"><span>التكلفة</span><span>{{ Nezamy::money($p->cost) }}</span></div>

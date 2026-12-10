@@ -30,6 +30,15 @@ return [
 
     'disks' => [
 
+        // صور المنتجات: جوه public علشان تشتغل من غير storage:link
+        'uploads' => [
+            'driver' => 'local',
+            'root' => public_path('uploads'),
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/uploads',
+            'visibility' => 'public',
+            'throw' => false,
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),

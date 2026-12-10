@@ -125,6 +125,23 @@
     draw();
   }
 
+  /* ---------- صورة المنتج: معاينة قبل الحفظ ---------- */
+  const pImg = $('#pImg');
+  if (pImg) {
+    const prev = $('#pImgPrev'), empty = $('.pimg-empty'), del = $('#pImgDel'), orig = prev.getAttribute('src') || '';
+    pImg.addEventListener('change', () => {
+      const f = pImg.files[0];
+      if (!f) return;
+      if (f.size > 5 * 1024 * 1024) { pImg.value = ''; toast('الصورة أكبر من 5 ميجا'); return; }
+      prev.src = URL.createObjectURL(f); prev.hidden = false; empty.hidden = true;
+      if (del) del.checked = false;
+    });
+    if (del) del.addEventListener('change', () => {
+      const off = del.checked; prev.hidden = off || !orig; empty.hidden = !off && !!orig;
+      if (off) { pImg.value = ''; } else { prev.src = orig; }
+    });
+  }
+
   /* ---------- فورم المنتج ---------- */
   const pd = $('#productData');
   if (pd) {

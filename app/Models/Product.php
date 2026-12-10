@@ -12,11 +12,17 @@ class Product extends Model
 {
     use BelongsToBrand;
 
-    protected $fillable = ['name', 'code', 'price', 'cost', 'size_set_id', 'sizes', 'colors', 'low_at'];
+    protected $fillable = ['name', 'code', 'image', 'price', 'cost', 'size_set_id', 'sizes', 'colors', 'low_at'];
 
     protected function casts(): array
     {
         return ['sizes' => 'array', 'colors' => 'array', 'price' => 'float', 'cost' => 'float', 'low_at' => 'integer'];
+    }
+
+    /** صورة المنتج: المرفوعة في uploads/ أو صور البيانات التجريبية في img/ */
+    public function imageUrl(): ?string
+    {
+        return $this->image ? asset($this->image) : null;
     }
 
     public function variants(): HasMany

@@ -49,7 +49,7 @@
       else if (avail <= 3) hint = `فاضل ${avail} بس`;
     }
     return `<div class="sp-card ${out ? 'out' : ''}" data-p="${p.id}">
-      <div class="sp-thumb" style="background:linear-gradient(135deg,${p.grad[0]},${p.grad[1]})">${esc(p.initial)}<span class="pr">${money(p.price)}</span>${out ? '<span class="tag-out">خلص</span>' : ''}</div>
+      <div class="sp-thumb${p.image ? ' has-img' : ''}" ${p.image ? '' : `style="background:linear-gradient(135deg,${p.grad[0]},${p.grad[1]})"`}>${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : esc(p.initial)}<span class="pr">${money(p.price)}</span>${out ? '<span class="tag-out">خلص</span>' : ''}</div>
       <div class="sp-info">
         <div class="pn">${esc(p.name)}</div>
         ${p.sizes.length ? `<div><div class="sp-lbl"><span>المقاس</span>${p.chart ? '<a data-chart>📏 جدول المقاسات</a>' : ''}</div><div class="sp-opts" style="margin-top:6px">${p.sizes.map(z => `<button type="button" class="opt ${z === s.size ? 'on' : ''}" data-size="${esc(z)}" ${sizeHas(p, z) ? '' : 'disabled'}>${esc(z)}</button>`).join('')}</div></div>` : ''}
@@ -104,7 +104,7 @@
     const n = cart.reduce((a, c) => a + c.qty, 0), sub = cart.reduce((a, c) => a + c.qty * byVid[c.vid].p.price, 0), sh = shipping();
     $('#cartList').innerHTML = cart.length ? cart.map((c, i) => {
       const { p, v } = byVid[c.vid];
-      return `<div class="ck-item"><div class="thumb" style="background:linear-gradient(135deg,${p.grad[0]},${p.grad[1]})">${esc(p.initial)}</div>
+      return `<div class="ck-item">${p.image ? `<div class="thumb has-img"><img src="${esc(p.image)}" alt=""></div>` : `<div class="thumb" style="background:linear-gradient(135deg,${p.grad[0]},${p.grad[1]})">${esc(p.initial)}</div>`}
         <div style="min-width:0"><div class="t">${esc(p.name)}</div><div class="s">${esc([v.size, v.color].filter(Boolean).join(' · ') || 'مقاس واحد')} · ${money(p.price)}</div></div>
         <div class="qty"><button type="button" data-ci="${i}" data-d="1" ${c.qty >= v.left ? 'disabled' : ''}>+</button><span>${c.qty}</span><button type="button" data-ci="${i}" data-d="-1">${c.qty === 1 ? '🗑' : '−'}</button></div></div>`;
     }).join('') : '<div class="ck-empty"><div class="e">🛍️</div>لسه مختارتيش حاجة.<br>اختاري من فوق وضيفي للطلب.</div>';

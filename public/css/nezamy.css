@@ -663,3 +663,27 @@ aside{overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15)
 .cell small.rsv{color:#3D7BF5;font-weight:600}
 .hold{display:inline-block;margin-top:3px;margin-inline-start:4px;font-size:11px;font-weight:600;border-radius:8px;padding:1px 7px;background:#FFF1D6;color:#B87406;white-space:nowrap}
 .hold.soon{background:#FDE4E4;color:#B42318}
+
+/* ---------- صور المنتجات ---------- */
+.thumb.has-img,.sp-thumb.has-img{background:#F3EEE8}
+.thumb.has-img::after{display:none}
+.thumb.has-img img,.sp-thumb.has-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.pcard .thumb.has-img{height:auto;aspect-ratio:1/1;margin:-16px -16px 14px;border-radius:24px 24px 0 0}
+.sp-thumb.has-img{height:auto;aspect-ratio:4/5;overflow:hidden}
+.sp-thumb.has-img img{transition:transform .5s ease}
+.sp-card:hover .sp-thumb.has-img img{transform:scale(1.04)}
+.sp-thumb .pr,.sp-thumb .tag-out{z-index:1}
+.pimg-sec{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.pimg{position:relative;width:168px;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:#FAF6F2;box-shadow:inset 0 0 0 2px var(--line);cursor:pointer;display:grid;place-items:center;text-align:center;flex-shrink:0;transition:box-shadow .15s}
+.pimg:hover{box-shadow:inset 0 0 0 2px var(--coral)}
+.pimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pimg input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.pimg-empty{display:flex;flex-direction:column;gap:6px;padding:12px;color:var(--ink2)}
+.pimg-empty b{font-size:15px}
+.pimg-empty small{color:var(--muted);font-size:11.5px;line-height:1.6}
+.pimg-acts{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.pimg [hidden]{display:none!important}
+.pimg-sec{align-items:flex-start}
+.pimg-col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.pimg-acts{align-items:center}
+.pimg-form{flex:1;min-width:260px}

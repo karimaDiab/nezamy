@@ -32,7 +32,7 @@
           @php $g = Nezamy::gradFor($p->name); $lv = $p->level(); @endphp
           <div class="inv" style="--c:{{ Nezamy::LEVELS[$lv]['c'] }}">
             <div>
-              <div class="inv-head"><div class="thumb" style="background:linear-gradient(135deg,{{ $g[0] }},{{ $g[1] }})">{{ Nezamy::initial($p->name) }}</div><div style="min-width:0"><div class="pn">{{ $p->name }}</div><div class="pc" dir="ltr" style="text-align:right">{{ $p->code ?: '—' }}</div></div></div>
+              <div class="inv-head"><x-thumb :product="$p" /><div style="min-width:0"><div class="pn">{{ $p->name }}</div><div class="pc" dir="ltr" style="text-align:right">{{ $p->code ?: '—' }}</div></div></div>
               <div class="inv-tot"><div class="v">{{ $p->stock() }} <small>قطعة</small></div><span class="badge" style="background:{{ Nezamy::LEVELS[$lv]['bg'] }};color:{{ Nezamy::LEVELS[$lv]['c'] }}">{{ Nezamy::LEVELS[$lv]['label'] }}</span></div>
               <div class="acts"><a class="btn ghost sm" href="{{ route('stock.receive', ['product' => $p->id]) }}">+ توريد</a><a class="btn ghost sm" href="{{ route('stock.count', ['product' => $p->id]) }}">✎ جرد</a></div>
             </div>

@@ -9,7 +9,7 @@
     <p class="muted">رقم الطلب <b class="ono" style="font-size:18px">#{{ $order->number }}</b> — هنكلمك على <span dir="ltr">{{ $order->customer->phone }}</span> علشان نأكد ونحدد ميعاد التوصيل.</p>
     <div class="sec done-sum">
       @foreach ($order->items as $i)
-        <div class="mv"><div class="thumb" style="background:linear-gradient(135deg,{{ implode(',', Nezamy::gradFor($i->product->name)) }})">{{ Nezamy::initial($i->product->name) }}</div><div style="min-width:0"><div class="t">{{ $i->product->name }}</div><div class="s">{{ $i->variant->label() }} · {{ $i->qty }} × {{ Nezamy::money($i->price) }}</div></div><span class="q">{{ Nezamy::money($i->qty * $i->price) }}</span></div>
+        <div class="mv"><x-thumb :product="$i->product" /><div style="min-width:0"><div class="t">{{ $i->product->name }}</div><div class="s">{{ $i->variant->label() }} · {{ $i->qty }} × {{ Nezamy::money($i->price) }}</div></div><span class="q">{{ Nezamy::money($i->qty * $i->price) }}</span></div>
       @endforeach
       <div class="sum-rows"><div><span>المنتجات</span><b>{{ Nezamy::money($order->subtotal()) }}</b></div><div><span>الشحن لـ {{ $order->customer->gov }}</span><b>{{ Nezamy::money($order->shipping) }}</b></div><div class="big"><span>المطلوب عند الاستلام</span><b>{{ Nezamy::money($order->total()) }}</b></div></div>
     </div>

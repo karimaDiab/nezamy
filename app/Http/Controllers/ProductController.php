@@ -10,6 +10,7 @@ use App\Services\ProductService;
 use App\Support\Nezamy;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -57,6 +58,7 @@ class ProductController extends Controller
     public function store(Request $request): RedirectResponse
     {
         [$data, $stock] = $this->validated($request);
+        $data += $this->image($request, null);
         $this->products->save(null, $data, $stock);
 
         return redirect()->route('products.index')->with('ok', 'اتحفظ ✓');
@@ -65,6 +67,7 @@ class ProductController extends Controller
     public function update(Request $request, Product $product): RedirectResponse
     {
         [$data, $stock] = $this->validated($request);
+        $data += $this->image($request, $product);
         $this->products->save($product, $data, $stock);
 
         return redirect()->route('products.index')->with('ok', 'اتحفظ ✓');
@@ -75,9 +78,37 @@ class ProductController extends Controller
         if (OrderItem::where('product_id', $product->id)->exists()) {
             return back()->with('ok', 'المنتج ده موجود في طلبات — مينفعش يتحذف');
         }
+        $this->dropImage($product->image);
         $product->delete();
 
         return redirect()->route('products.index')->with('ok', 'المنتج اتحذف');
+    }
+
+    /** الصورة الجديدة بتتحفظ في public/uploads/products، والقديمة بتتمسح */
+    private function image(Request $request, ?Product $product): array
+    {
+        $old = $product?->image;
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store('products/'.$request->user()->brand_id, 'uploads');
+            $this->dropImage($old);
+
+            return ['image' => 'uploads/'.$path];
+        }
+        if ($request->boolean('remove_image')) {
+            $this->dropImage($old);
+
+            return ['image' => null];
+        }
+
+        return [];
+    }
+
+    private function dropImage(?string $image): void
+    {
+        // صور البيانات التجريبية (img/) جزء من المشروع، منمسحهاش
+        if ($image && str_starts_with($image, 'uploads/')) {
+            Storage::disk('uploads')->delete(substr($image, 8));
+        }
     }
 
     private function validated(Request $request): array
@@ -94,7 +125,9 @@ class ProductController extends Controller
             'low_at' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'stock' => ['nullable', 'array'],
             'stock.*' => ['nullable', 'integer', 'min:0', 'max:999999'],
-        ], ['name.required' => 'اكتبي اسم المنتج.']);
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'remove_image' => ['nullable', 'boolean'],
+        ], ['name.required' => 'اكتبي اسم المنتج.', 'image.image' => 'الملف لازم يكون صورة.', 'image.mimes' => 'الصورة لازم تكون JPG أو PNG أو WEBP.', 'image.max' => 'الصورة أكبر من 5 ميجا.']);
 
         $colors = array_slice(Nezamy::splitList($v['colors'] ?? ''), 0, 20);
 
