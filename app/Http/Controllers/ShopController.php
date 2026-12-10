@@ -7,6 +7,7 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
 use App\Services\OrderService;
+use App\Services\StockService;
 use App\Services\WhatsAppAlert;
 use App\Support\Nezamy;
 use Illuminate\Http\RedirectResponse;
@@ -62,6 +63,8 @@ class ShopController extends Controller
                 ->whereHas('variants', fn ($q) => $q->whereIn('id', $want->keys()))
                 ->with(['variants' => fn ($q) => $q->whereIn('id', $want->keys())->lockForUpdate()])->get();
 
+            // القطع المحجوزة لطلبات لينك تانية لسه متأكدتش مش متاحة
+            $reserved = app(StockService::class)->reserved($brand->id, $want->keys()->map(fn ($k) => (int) $k)->all());
             $items = [];
             foreach ($want as $vid => $qty) {
                 $product = $products->first(fn ($p) => $p->variants->contains('id', (int) $vid));
@@ -69,8 +72,9 @@ class ShopController extends Controller
                 if (! $variant || $variant->archived) {
                     throw ValidationException::withMessages(['items' => 'فيه قطعة في طلبك مبقتش موجودة، شيليها وجرّبي تاني.']);
                 }
-                if ($variant->stock < $qty) {
-                    $left = max(0, $variant->stock);
+                $avail = $variant->stock - ($reserved[$variant->id] ?? 0);
+                if ($avail < $qty) {
+                    $left = max(0, $avail);
                     throw ValidationException::withMessages(['items' => "{$product->name} ({$variant->label()}): ".($left ? "فاضل {$left} بس" : 'خلص للأسف').'.']);
                 }
                 $items[] = ['variant_id' => $variant->id, 'qty' => (int) $qty, 'price' => $product->price];
@@ -113,9 +117,11 @@ class ShopController extends Controller
     /** المنتجات بمقاساتها المتاحة، بالشكل اللي الصفحة محتاجاه */
     private function catalog(Brand $brand): array
     {
+        $reserved = app(StockService::class)->reserved($brand->id);
+
         return Product::withoutGlobalScopes()->where('brand_id', $brand->id)
             ->with(['variants', 'sizeSet' => fn ($q) => $q->withoutGlobalScopes()])->orderBy('name')->get()
-            ->map(function (Product $p) {
+            ->map(function (Product $p) use ($reserved) {
                 $vars = $p->activeVariants();
                 $chart = $p->sizeSet && count($p->sizeSet->measures ?? []) ? [
                     'measures' => $p->sizeSet->measures,
@@ -130,7 +136,7 @@ class ShopController extends Controller
                     'initial' => Nezamy::initial($p->name),
                     'sizes' => $p->sizes ?? [],
                     'colors' => collect($p->colors ?? [])->map(fn ($c) => ['name' => $c, 'hex' => Nezamy::colorHex($c)])->all(),
-                    'variants' => $vars->map(fn ($v) => ['id' => $v->id, 'size' => $v->size, 'color' => $v->color, 'left' => max(0, min($v->stock, 20))])->values()->all(),
+                    'variants' => $vars->map(fn ($v) => ['id' => $v->id, 'size' => $v->size, 'color' => $v->color, 'left' => max(0, min($v->stock - ($reserved[$v->id] ?? 0), 20))])->values()->all(),
                     'chart' => $chart,
                 ];
             })

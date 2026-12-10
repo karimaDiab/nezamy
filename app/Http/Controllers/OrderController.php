@@ -55,11 +55,13 @@ class OrderController extends Controller
     private function form(Order $order): View
     {
         $applied = $this->stock->appliedFor($order);
+        // المحجوز لطلبات لينك تانية (غير الطلب ده نفسه) مش متاح
+        $reserved = $this->stock->reserved(auth()->user()->brand_id, null, $order->id);
         $products = Product::with('variants')->orderBy('name')->get()->map(fn ($p) => [
             'id' => $p->id, 'name' => $p->name, 'price' => $p->price,
             'variants' => $p->variants->map(fn ($v) => [
                 'id' => $v->id, 'label' => $v->label(), 'archived' => $v->archived,
-                'avail' => $v->stock + ($applied[$v->id] ?? 0),
+                'avail' => $v->stock + ($applied[$v->id] ?? 0) - ($reserved[$v->id] ?? 0),
             ])->values(),
         ])->values();
         $items = old('items', $order->exists

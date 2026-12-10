@@ -660,3 +660,4 @@ aside{overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15)
 .wa-status{margin-top:12px;border-radius:12px;padding:8px 12px;font-size:13px}
 .wa-status.good{background:#DDF5EC;color:#0F6E4F}
 .wa-status.bad{background:#FDE4E4;color:#B42318}
+.cell small.rsv{color:#3D7BF5;font-weight:600}

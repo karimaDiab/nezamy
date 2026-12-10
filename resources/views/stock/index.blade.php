@@ -9,6 +9,9 @@
       <x-slot:actions><a class="btn ghost" href="{{ route('stock.count') }}">✎ جرد</a><a class="btn white" href="{{ route('stock.receive') }}">+ توريد بضاعة</a></x-slot:actions>
     @endif
   </x-page-hero>
+  @if ($reserved)
+    <div class="alert-bar" style="background:#E6EEFF;color:#1E3A8A"><div class="bubble">🔒</div><div class="grow"><b>{{ array_sum($reserved) }} قطعة محجوزة</b> لطلبات من اللينك لسه متأكدتش. مش بتتخصم من المخزن غير لما تأكدي الطلب، ولو لغيتيه بترجع متاحة.</div><a class="btn sm" href="{{ route('orders.index', ['status' => 'new']) }}">الطلبات الجديدة ←</a></div>
+  @endif
 
   @if ($products->isEmpty())
     <div class="table-wrap"><div class="empty"><div class="e">📦</div>المخزن فاضي. ضيفي منتجاتك بمقاساتها وكمياتها الأول.<div style="margin-top:14px"><a class="btn coral" href="{{ route('products.create') }}">+ منتج جديد</a></div></div></div>
@@ -33,7 +36,7 @@
               <div class="inv-tot"><div class="v">{{ $p->stock() }} <small>قطعة</small></div><span class="badge" style="background:{{ Nezamy::LEVELS[$lv]['bg'] }};color:{{ Nezamy::LEVELS[$lv]['c'] }}">{{ Nezamy::LEVELS[$lv]['label'] }}</span></div>
               <div class="acts"><a class="btn ghost sm" href="{{ route('stock.receive', ['product' => $p->id]) }}">+ توريد</a><a class="btn ghost sm" href="{{ route('stock.count', ['product' => $p->id]) }}">✎ جرد</a></div>
             </div>
-            @include('stock.matrix', ['p' => $p, 'mode' => 'view'])
+            @include('stock.matrix', ['p' => $p, 'mode' => 'view', 'reserved' => $reserved])
           </div>
         @empty
           <div class="table-wrap"><div class="empty"><div class="e">{{ $filter === 'all' ? '🔍' : '👌' }}</div>{{ $filter === 'all' ? 'مفيش منتجات بالاسم ده' : 'مفيش منتجات هنا' }}</div></div>

@@ -40,6 +40,23 @@ class StockService
         });
     }
 
+    /**
+     * القطع المحجوزة لطلبات اللينك اللي لسه "جديد": مش بتتخصم من المخزن
+     * غير لما الطلب يتأكد، بس مينفعش حد تاني ياخدها لحد ما تتأكد أو تتلغي.
+     *
+     * @return array<int,int> variant_id => عدد
+     */
+    public function reserved(int $brandId, ?array $variantIds = null, ?int $exceptOrder = null): array
+    {
+        return DB::table('order_items')->join('orders', 'orders.id', '=', 'order_items.order_id')
+            ->where('orders.brand_id', $brandId)->where('orders.status', 'new')->where('orders.channel', 'link')
+            ->when($variantIds !== null, fn ($q) => $q->whereIn('order_items.product_variant_id', $variantIds))
+            ->when($exceptOrder, fn ($q) => $q->where('orders.id', '!=', $exceptOrder))
+            ->groupBy('order_items.product_variant_id')
+            ->selectRaw('order_items.product_variant_id as vid, SUM(order_items.qty) as q')
+            ->pluck('q', 'vid')->map(fn ($q) => (int) $q)->all();
+    }
+
     /** القطع اللي اتخصمت فعلاً للطلب ده لحد دلوقتي، لكل مقاس */
     public function appliedFor(Order $order): array
     {

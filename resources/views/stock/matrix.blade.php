@@ -14,7 +14,8 @@
       @if (! $v)<span class="muted">—</span>
       @elseif ($mode === 'view')
         @php $l = $p->levelOf($v); @endphp
-        <div class="cell {{ $l }}" title="{{ $v->label() }}">{{ $v->stock }}@if($l !== 'ok')<small>{{ $l === 'out' ? 'خلص' : 'قرّب يخلص' }}</small>@endif</div>
+        @php $rs = ($reserved ?? [])[$v->id] ?? 0; @endphp
+        <div class="cell {{ $l }}" title="{{ $v->label() }}{{ $rs ? ' · محجوز '.$rs.' لطلبات اللينك، المتاح '.max(0, $v->stock - $rs) : '' }}">{{ $v->stock }}@if($l !== 'ok')<small>{{ $l === 'out' ? 'خلص' : 'قرّب يخلص' }}</small>@endif @if($rs)<small class="rsv">🔒 محجوز {{ $rs }}</small>@endif</div>
       @else
         <input type="number" min="0" class="qin" name="qty[{{ $v->id }}]" value="{{ old('qty.'.$v->id, $mode === 'count' ? max(0, $v->stock) : '') }}" placeholder="0"><div class="cur">{{ $mode === 'in' ? 'عندك '.$v->stock : 'كان '.$v->stock }}</div>
       @endif

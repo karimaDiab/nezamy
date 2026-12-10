@@ -33,9 +33,10 @@ class StockController extends Controller
         $list = $products->filter(fn ($p) => ($q === '' || str_contains($p->name, $q) || str_contains(mb_strtolower((string) $p->code), mb_strtolower($q)))
             && ($filter === 'all' || $has($p, $filter)));
 
+        $reserved = $this->stock->reserved($request->user()->brand_id);
         $moves = StockMove::with(['variant.product' => fn ($r) => $r->withoutGlobalScopes()])->latest('created_at')->latest('id')->limit(10)->get();
 
-        return view('stock.index', compact('products', 'list', 'total', 'value', 'low', 'out', 'need', 'counts', 'filter', 'q', 'moves'));
+        return view('stock.index', compact('products', 'list', 'total', 'value', 'low', 'out', 'need', 'counts', 'filter', 'q', 'moves', 'reserved'));
     }
 
     public function form(Request $request, string $mode): View|RedirectResponse
