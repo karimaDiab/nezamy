@@ -59,6 +59,7 @@ class SettingsController extends Controller
             'ship_near' => ['required', 'numeric', 'min:0', 'max:9999'],
             'ship_far' => ['required', 'numeric', 'min:0', 'max:9999'],
             'shop_note' => ['nullable', 'string', 'max:300'],
+            'hold_hours' => ['sometimes', 'integer', Rule::in([0, 12, 24, 48, 72])],
         ], ['slug.regex' => 'اللينك يبقى حروف إنجليزي صغيرة وأرقام وشَرطة (-) بس.', 'slug.unique' => 'اللينك ده مستخدم، جرّبي اسم تاني.']);
         $brand->update([...$v, 'shop_open' => $request->boolean('shop_open')]);
 

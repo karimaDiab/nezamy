@@ -58,12 +58,13 @@ class OrderService
         });
     }
 
-    public function moveTo(Order $order, string $status, $at = null): void
+    /** $system: الحركة عملها النظام لوحده (زي الإلغاء التلقائي) مش حد من الفريق */
+    public function moveTo(Order $order, string $status, $at = null, ?string $note = null, bool $system = false): void
     {
-        DB::transaction(function () use ($order, $status, $at) {
+        DB::transaction(function () use ($order, $status, $at, $note, $system) {
             $order->status = $status;
             $order->save();
-            $order->events()->create(['status' => $status, 'user_id' => Auth::id(), 'created_at' => $at ?? now()]);
+            $order->events()->create(['status' => $status, 'user_id' => $system ? null : Auth::id(), 'created_at' => $at ?? now(), 'note' => $note]);
             $this->stock->syncOrder($order, null, $at);
         });
     }

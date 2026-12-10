@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ExpireHolds;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
@@ -22,8 +23,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : view('landing'))->name('home');
 
 // لينك الطلب: مفتوح لأي حد معاه اللينك
-Route::get('s/{brand}', [ShopController::class, 'show'])->name('shop.show');
-Route::post('s/{brand}', [ShopController::class, 'store'])->middleware('throttle:8,1')->name('shop.store');
+Route::get('s/{brand}', [ShopController::class, 'show'])->middleware(ExpireHolds::class)->name('shop.show');
+Route::post('s/{brand}', [ShopController::class, 'store'])->middleware(['throttle:8,1', ExpireHolds::class])->name('shop.store');
 Route::get('s/{brand}/done/{number}', [ShopController::class, 'done'])->middleware('signed')->whereNumber('number')->name('shop.done');
 
 Route::middleware('guest')->group(function () {
@@ -37,7 +38,7 @@ Route::middleware('guest')->group(function () {
     Route::post('reset-password', [NewPasswordController::class, 'store'])->name('password.store');
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', ExpireHolds::class])->group(function () {
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
     Route::get('dashboard', DashboardController::class)->name('dashboard');
 

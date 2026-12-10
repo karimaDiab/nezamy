@@ -30,6 +30,16 @@ class Order extends Model
     }
 
     /** كاش عند الاستلام: الفلوس بتعدّي على شركة الشحن */
+    /** إمتى الحجز بتاع طلب اللينك ده هيتلغي لو متأكدش (null لو مفيش إلغاء تلقائي) */
+    public function holdEndsAt(int $hours): ?\Illuminate\Support\Carbon
+    {
+        if ($hours <= 0 || $this->status !== 'new' || $this->channel !== 'link') {
+            return null;
+        }
+
+        return $this->created_at->copy()->addHours($hours);
+    }
+
     public function isCod(): bool
     {
         return ! $this->payment || $this->payment === Nezamy::COD;

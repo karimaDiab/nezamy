@@ -13,11 +13,11 @@ class Brand extends Model
 
     protected $hidden = ['wa_key'];
 
-    protected $fillable = ['name', 'slug', 'phone', 'gov', 'bio', 'facebook', 'instagram', 'color', 'shop_open', 'ship_near', 'ship_far', 'shop_note'];
+    protected $fillable = ['name', 'slug', 'phone', 'gov', 'bio', 'facebook', 'instagram', 'color', 'shop_open', 'ship_near', 'ship_far', 'shop_note', 'hold_hours'];
 
     protected function casts(): array
     {
-        return ['shop_open' => 'boolean', 'ship_near' => 'float', 'ship_far' => 'float', 'wa_on' => 'boolean', 'wa_key' => 'encrypted', 'wa_last_at' => 'datetime'];
+        return ['shop_open' => 'boolean', 'ship_near' => 'float', 'ship_far' => 'float', 'wa_on' => 'boolean', 'hold_hours' => 'integer', 'wa_key' => 'encrypted', 'wa_last_at' => 'datetime'];
     }
 
     /** مصاريف الشحن حسب المحافظة */

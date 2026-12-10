@@ -43,11 +43,12 @@
       <div class="totals" id="totals"></div>
 
       @if ($editing && $order->events->count())
-        <div class="timeline">@foreach ($order->events as $i => $e)@if($i)<span class="tl-arrow">←</span>@endif<span class="tl"><i style="background:{{ Nezamy::STATUSES[$e->status]['c'] }}"></i>{{ Nezamy::STATUSES[$e->status]['label'] }}<span class="muted">{{ $e->created_at->translatedFormat('j M، g:i a') }}{{ $e->user ? ' · '.explode(' ', $e->user->name)[0] : ($order->channel === 'link' && $i === 0 ? ' · العميلة من اللينك' : '') }}</span></span>@endforeach</div>
+        <div class="timeline">@foreach ($order->events as $i => $e)@if($i)<span class="tl-arrow">←</span>@endif<span class="tl"><i style="background:{{ Nezamy::STATUSES[$e->status]['c'] }}"></i>{{ Nezamy::STATUSES[$e->status]['label'] }}<span class="muted">{{ $e->created_at->translatedFormat('j M، g:i a') }}{{ $e->user ? ' · '.explode(' ', $e->user->name)[0] : ($order->channel === 'link' && $i === 0 ? ' · العميلة من اللينك' : '') }}{{ $e->note ? ' · '.$e->note : '' }}</span></span>@endforeach</div>
       @endif
 
       @if ($editing && $order->channel === 'link' && $order->status === 'new')
-        <div class="timeline"><span class="tl">🔒 القطع دي محجوزة للعميلة لحد ما تأكدي الطلب أو تلغيه</span></div>
+        @php $ends = $order->holdEndsAt(auth()->user()->brand->hold_hours); @endphp
+        <div class="timeline"><span class="tl">🔒 القطع دي محجوزة للعميلة لحد ما تأكدي الطلب أو تلغيه@if ($ends)<b style="color:#B87406">&nbsp;· هيتلغي تلقائي {{ $ends->diffForHumans() }} ({{ $ends->translatedFormat('l j M، g:i a') }}) لو متأكدش</b>@endif</span></div>
       @endif
       @if ($editing && ($m = $order->moneyState()))
         @php [$ml, $mc, $mb] = Nezamy::MONEY[$m]; @endphp

@@ -1,4 +1,4 @@
-@php use App\Support\Nezamy; @endphp
+@php use App\Support\Nezamy; $hold = auth()->user()->brand->hold_hours; @endphp
 <x-layouts.app title="الطلبات" tab="orders">
   <x-page-hero icon="box" title="الطلبات" sub="تابعي كل طلب من أول ما ييجي لحد ما يتسلّم" :stats="[
       ['label' => 'كل الطلبات', 'value' => $counts['all'], 'icon' => 'box'],
@@ -50,7 +50,7 @@
     <div class="table-wrap"><table><thead><tr><th>رقم</th><th>العميل</th><th>المنتجات</th><th>الإجمالي</th><th>الدفع</th><th>الشحن</th><th>الحالة</th><th>الخطوة الجاية</th><th></th></tr></thead><tbody>
       @foreach ($orders as $o)
         <tr>
-          <td><div class="ono">#{{ $o->number }}</div>@if ($o->channel === 'link')<span class="chan" style="margin-top:3px" title="الطلب جه من لينك الطلب">🔗 لينك</span>@endif<div class="muted small">{{ $o->created_at->translatedFormat('j M') }}</div></td>
+          <td><div class="ono">#{{ $o->number }}</div>@if ($o->channel === 'link')<span class="chan" style="margin-top:3px" title="الطلب جه من لينك الطلب">🔗 لينك</span>@endif@php $ends = $o->holdEndsAt($hold); @endphp @if ($ends)<span class="hold {{ $ends->lt(now()->addHours(6)) ? 'soon' : '' }}" title="هيتلغي تلقائي {{ $ends->translatedFormat('l j M، g:i a') }} لو متأكدش">⏳ باقي {{ max(1, (int) ceil(now()->diffInMinutes($ends, false) / 60)) }} ساعة</span>@endif<div class="muted small">{{ $o->created_at->translatedFormat('j M') }}</div></td>
           <td><div class="who"><x-avatar :name="$o->customer->name" /><div><div>{{ $o->customer->name }}</div><div class="ph" dir="ltr" style="text-align:right">{{ $o->customer->phone }}</div></div></div></td>
           <td><div class="items-summary">{{ $o->items->map(fn ($i) => $i->product->name.($i->variant->label() !== 'مقاس واحد' ? ' ('.$i->variant->label().')' : '').($i->qty > 1 ? ' ×'.$i->qty : ''))->join('، ') }}</div></td>
           <td><b>{{ Nezamy::money($o->total()) }}</b></td>

@@ -104,4 +104,64 @@ class StockReservationTest extends TestCase
         $this->assertSame([], app(StockService::class)->reserved($other->brand_id));
         $this->assertSame([$this->vid() => 3], app(StockService::class)->reserved($this->owner->brand_id));
     }
+
+    public function test_unconfirmed_link_orders_are_cancelled_after_hold_time(): void
+    {
+        $this->shop(2, '01011111111');
+        $this->assertSame(1, $this->left());
+        $o = Order::withoutGlobalScopes()->first();
+
+        // قبل الـ 48 ساعة: لسه محجوز
+        $this->travel(47)->hours();
+        $this->artisan('nezamy:expire-holds')->assertSuccessful();
+        $this->assertSame('new', $o->fresh()->status);
+
+        $this->travel(2)->hours();
+        $this->artisan('nezamy:expire-holds')->assertSuccessful();
+        $o->refresh();
+        $this->assertSame('cancelled', $o->status);
+        $ev = $o->events()->get()->last();
+        $this->assertNull($ev->user_id);
+        $this->assertStringContainsString('اتلغى تلقائي', $ev->note);
+        $this->assertSame(3, $this->left());
+        $this->assertSame(3, $this->stock());
+    }
+
+    public function test_expiry_runs_when_panel_or_link_is_opened_and_respects_settings(): void
+    {
+        $this->shop(1, '01011111111');
+        $this->actingAs($this->owner)->put('/settings/shop', ['slug' => 'beit', 'shop_open' => 1, 'ship_near' => 50, 'ship_far' => 70, 'hold_hours' => 0])->assertSessionHasNoErrors();
+        Auth::logout();
+        $this->travel(5)->days();
+        \Illuminate\Support\Facades\Cache::flush();
+        $this->get('/s/beit');
+        $this->assertSame('new', Order::withoutGlobalScopes()->first()->status, 'hold_hours = 0 means never');
+
+        $this->owner->brand->update(['hold_hours' => 24]);
+        \Illuminate\Support\Facades\Cache::flush();
+        $this->actingAs($this->owner->fresh())->get('/orders')->assertOk();
+        $this->assertSame('cancelled', Order::withoutGlobalScopes()->first()->status);
+    }
+
+    public function test_confirmed_and_panel_orders_are_never_auto_cancelled(): void
+    {
+        $this->shop(1, '01011111111');
+        $o = Order::withoutGlobalScopes()->first();
+        $this->actingAs($this->owner)->patch("/orders/{$o->id}/status", ['status' => 'confirmed']);
+        $this->post('/orders', ['customer_id' => 'new', 'new_name' => 'هبة', 'new_phone' => '01044444444',
+            'items' => [['variant_id' => $this->vid(), 'qty' => 1, 'price' => 450]], 'status' => 'new', 'shipping' => 50]);
+        $this->travel(10)->days();
+        $this->artisan('nezamy:expire-holds');
+        $this->assertSame(['confirmed', 'new'], Order::withoutGlobalScopes()->orderBy('id')->pluck('status')->all());
+    }
+
+    public function test_order_list_and_page_show_time_left(): void
+    {
+        $this->shop(1, '01011111111');
+        $o = Order::withoutGlobalScopes()->first();
+        $this->travel(40)->hours();
+        $this->actingAs($this->owner->fresh());
+        $this->get('/orders')->assertSee('باقي 8 ساعة');
+        $this->get("/orders/{$o->id}/edit")->assertSee('هيتلغي تلقائي');
+    }
 }

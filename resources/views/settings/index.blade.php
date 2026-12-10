@@ -64,6 +64,8 @@
               <label class="full">آخر اللينك<div style="display:flex;align-items:center;gap:6px;direction:ltr"><span class="muted small" style="white-space:nowrap">{{ url('s') }}/</span><input name="slug" value="{{ old('slug', $brand->slug) }}" dir="ltr" required></div></label>
               <label>شحن القاهرة والجيزة<input type="number" min="0" name="ship_near" value="{{ old('ship_near', $brand->ship_near + 0) }}" required></label>
               <label>شحن باقي المحافظات<input type="number" min="0" name="ship_far" value="{{ old('ship_far', $brand->ship_far + 0) }}" required></label>
+              <label class="full">الحجز لطلبات اللينك<select name="hold_hours">@foreach ([12 => '12 ساعة', 24 => '24 ساعة (يوم)', 48 => '48 ساعة (يومين)', 72 => '72 ساعة (3 أيام)', 0 => 'من غير إلغاء تلقائي'] as $h => $l)<option value="{{ $h }}" @selected((int) old('hold_hours', $brand->hold_hours) === $h)>{{ $l }}</option>@endforeach</select>
+                <span class="muted small">القطع بتتحجز للعميلة، ولو الطلب متأكدش في المدة دي بيتلغي لوحده وترجع متاحة.</span></label>
               <label class="full">رسالة فوق المنتجات (اختياري)<input name="shop_note" value="{{ old('shop_note', $brand->shop_note) }}" maxlength="300" placeholder="مثلاً: التوصيل من 2 لـ 4 أيام · الاستبدال خلال 3 أيام"></label>
             </div>
             <div class="pf-save"><button class="btn coral sm">حفظ</button></div>

@@ -9,7 +9,7 @@ class OrderEvent extends Model
 {
     public const UPDATED_AT = null;
 
-    protected $fillable = ['status', 'user_id', 'created_at'];
+    protected $fillable = ['status', 'user_id', 'created_at', 'note'];
 
     protected function casts(): array
     {
