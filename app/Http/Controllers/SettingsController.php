@@ -65,6 +65,44 @@ class SettingsController extends Controller
         return redirect(route('settings.index').'#shop')->with('ok', 'إعدادات لينك الطلب اتحفظت ✓');
     }
 
+    public function whatsapp(Request $request): RedirectResponse
+    {
+        $this->ownerOnly($request);
+        $brand = $request->user()->brand;
+        $v = $request->validate([
+            'wa_phone' => ['nullable', 'required_if:wa_on,1', 'regex:/^(01\d{9}|\+?\d{10,15})$/'],
+            'wa_key' => ['nullable', 'string', 'max:40', 'regex:/^[A-Za-z0-9]+$/'],
+        ], ['wa_phone.regex' => 'اكتبي رقم الموبايل صح، مثلاً 01012345678.', 'wa_phone.required_if' => 'اكتبي رقم الواتساب اللي هيوصله الإشعار.', 'wa_key.regex' => 'الكود بيبقى أرقام وحروف بس، انسخيه زي ما وصلك.']);
+
+        $brand->wa_phone = $v['wa_phone'] ?? null;
+        if (filled($v['wa_key'] ?? null)) {
+            $brand->wa_key = $v['wa_key'];
+        }
+        $brand->wa_on = $request->boolean('wa_on');
+        if ($brand->wa_on && ! $brand->wa_key) {
+            return back()->withInput()->withErrors(['wa_key' => 'حطّي الكود اللي CallMeBot بعتهولك.']);
+        }
+        if ($brand->isDirty(['wa_phone', 'wa_key'])) {
+            $brand->wa_last_at = null;
+            $brand->wa_last_error = null;
+        }
+        $brand->save();
+
+        return redirect(route('settings.index').'#wa')->with('ok', $brand->wa_on ? 'إشعارات الواتساب اتفعّلت ✓ جرّبي رسالة تجربة' : 'إشعارات الواتساب متوقفة');
+    }
+
+    public function whatsappTest(Request $request, \App\Services\WhatsAppAlert $wa): RedirectResponse
+    {
+        $this->ownerOnly($request);
+        $brand = $request->user()->brand;
+        if (! $brand->wa_phone || ! $brand->wa_key) {
+            return redirect(route('settings.index').'#wa')->with('ok', 'احفظي الرقم والكود الأول');
+        }
+        $ok = $wa->test($brand);
+
+        return redirect(route('settings.index').'#wa')->with('ok', $ok ? 'رسالة التجربة اتبعتت ✓ بصّي على الواتساب' : 'الرسالة متبعتتش: '.$brand->wa_last_error);
+    }
+
     public function me(Request $request): RedirectResponse
     {
         $user = $request->user();

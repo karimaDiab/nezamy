@@ -73,6 +73,8 @@ Route::middleware('auth')->group(function () {
     Route::put('settings/brand', [SettingsController::class, 'brand'])->name('settings.brand');
     Route::put('settings/me', [SettingsController::class, 'me'])->name('settings.me');
     Route::put('settings/shop', [SettingsController::class, 'shop'])->name('settings.shop');
+    Route::put('settings/whatsapp', [SettingsController::class, 'whatsapp'])->name('settings.whatsapp');
+    Route::post('settings/whatsapp/test', [SettingsController::class, 'whatsappTest'])->middleware('throttle:6,1')->name('settings.whatsapp.test');
     Route::put('settings/password', [SettingsController::class, 'password'])->name('settings.password');
     Route::post('settings/team', [SettingsController::class, 'teamStore'])->name('settings.team.store');
     Route::delete('settings/team/{user}', [SettingsController::class, 'teamDestroy'])->name('settings.team.destroy');

@@ -11,11 +11,13 @@ class Brand extends Model
 {
     use HasFactory;
 
+    protected $hidden = ['wa_key'];
+
     protected $fillable = ['name', 'slug', 'phone', 'gov', 'bio', 'facebook', 'instagram', 'color', 'shop_open', 'ship_near', 'ship_far', 'shop_note'];
 
     protected function casts(): array
     {
-        return ['shop_open' => 'boolean', 'ship_near' => 'float', 'ship_far' => 'float'];
+        return ['shop_open' => 'boolean', 'ship_near' => 'float', 'ship_far' => 'float', 'wa_on' => 'boolean', 'wa_key' => 'encrypted', 'wa_last_at' => 'datetime'];
     }
 
     /** مصاريف الشحن حسب المحافظة */

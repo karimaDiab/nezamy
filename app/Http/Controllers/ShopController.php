@@ -7,6 +7,7 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
 use App\Services\OrderService;
+use App\Services\WhatsAppAlert;
 use App\Support\Nezamy;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -92,6 +93,11 @@ class ShopController extends Controller
                 'notes' => $v['notes'] ?? null,
             ], $items, null, $brand->id);
         });
+
+        // الإشعار بيتبعت بعد ما العميلة تشوف صفحة "الطلب وصل"، فمش بيأخّرها
+        if (app(WhatsAppAlert::class)->ready($brand)) {
+            app()->terminating(fn () => app(WhatsAppAlert::class)->newOrder($order));
+        }
 
         return redirect(URL::signedRoute('shop.done', [$brand, $order->number]));
     }

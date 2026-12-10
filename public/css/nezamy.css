@@ -655,3 +655,8 @@ aside{overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15)
 .rep-filter .seg{max-width:100%;overflow-x:auto}
 .rep-filter .seg a{white-space:nowrap}
 @media (max-width:640px){.rep-filter .vsep{display:none}.rep-filter{flex-direction:column;align-items:stretch}}
+.wa-steps{margin:0 0 14px;padding-inline-start:20px;font-size:13px;line-height:1.9;color:var(--ink2)}
+.wa-steps a{color:var(--coral);font-weight:700}
+.wa-status{margin-top:12px;border-radius:12px;padding:8px 12px;font-size:13px}
+.wa-status.good{background:#DDF5EC;color:#0F6E4F}
+.wa-status.bad{background:#FDE4E4;color:#B42318}

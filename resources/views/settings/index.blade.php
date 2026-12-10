@@ -71,6 +71,28 @@
         @endif
       </div>
 
+      @if ($owner)
+      <div class="card" id="wa"><h3>💬 إشعار واتساب للطلبات <span class="tag" style="margin-inline-start:auto;{{ $brand->wa_on ? 'background:#DDF5EC;color:#1FAA7C' : '' }}">{{ $brand->wa_on ? 'شغّال' : 'متوقف' }}</span></h3>
+        <p class="muted small" style="line-height:1.8;margin:0 0 10px">أول ما عميلة تطلب من لينك الطلب، يوصلك واتساب فيه رقم الطلب والعميلة والمنتجات والإجمالي ولينك يفتح الطلب. الإرسال عن طريق خدمة CallMeBot المجانية.</p>
+        <ol class="wa-steps">
+          <li>افتحي <a href="https://www.callmebot.com/blog/free-api-whatsapp-messages/" target="_blank" rel="noopener">صفحة CallMeBot ↗</a> واعملي الخطوات اللي فيها من موبايلك: تسجّلي رقمهم وتبعتيلهم الرسالة المكتوبة هناك.</li>
+          <li>هيرد عليكي على الواتساب بكود (API Key). اكتبيه هنا تحت مع رقمك.</li>
+          <li>احفظي ودوسي "رسالة تجربة" علشان تتأكدي إنها وصلت.</li>
+        </ol>
+        <form method="POST" action="{{ route('settings.whatsapp') }}" style="border-top:1px dashed var(--line);padding-top:14px">@csrf @method('PUT')
+          <div class="pf-form">
+            <label class="full" style="flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-weight:600"><input type="hidden" name="wa_on" value="0"><input type="checkbox" name="wa_on" value="1" style="width:18px;height:18px;accent-color:var(--coral)" @checked(old('wa_on', $brand->wa_on))> ابعتيلي واتساب مع كل طلب جديد من اللينك</label>
+            <label>رقم الواتساب بتاعك<input name="wa_phone" dir="ltr" value="{{ old('wa_phone', $brand->wa_phone ?: $user->phone) }}" placeholder="01xxxxxxxxx">@error('wa_phone')<span class="ferr">{{ $message }}</span>@enderror</label>
+            <label>الكود (API Key)<input name="wa_key" dir="ltr" autocomplete="off" placeholder="{{ $brand->wa_key ? '•••••• متسجّل ✓' : 'الكود اللي وصلك' }}">@error('wa_key')<span class="ferr">{{ $message }}</span>@enderror</label>
+          </div>
+          @if ($brand->wa_last_at)
+            <div class="wa-status {{ $brand->wa_last_error ? 'bad' : 'good' }}">{{ $brand->wa_last_error ? '⚠ آخر محاولة ('.$brand->wa_last_at->diffForHumans().'): '.$brand->wa_last_error : '✓ آخر رسالة اتبعتت '.$brand->wa_last_at->diffForHumans() }}</div>
+          @endif
+          <div class="pf-save" style="gap:8px"><button class="btn coral sm">حفظ</button>@if ($brand->wa_phone && $brand->wa_key)<button class="btn ghost sm" formaction="{{ route('settings.whatsapp.test') }}" formmethod="POST" name="_method" value="POST">📨 رسالة تجربة</button>@endif</div>
+        </form>
+      </div>
+      @endif
+
       <div class="card" id="team"><h3>👭 فريق العمل <span class="tag" style="margin-inline-start:auto">{{ $team->count() }}</span></h3>
         <div class="team">
           @foreach ($team as $m)
